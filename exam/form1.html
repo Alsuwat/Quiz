@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>النموذج 1 | الاختبار التشخيصي المحاكي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Cairo:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#084B8C;--navy2:#063A6E;--gold:#E8AD28;--gold2:#c9982a;--cream:#fbf6e6;
+  --green:#059548;--red:#D64541;--text:#16233C;--text2:#5B6B85;--line:#e3e8f0;--bg:#f6f8fc;
+  /* متغيرات ملفات المعايير الأصلية */
+  --ink:#16233C;--soft:#f3f7fc;--blue:#084B8C;--mute:#5B6B85;--card:#fff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Tajawal','Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text);direction:rtl;line-height:1.6;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none!important}
+.wrap{max-width:780px;margin:0 auto;padding:16px 14px 90px}
+
+/* الترويسة */
+.brand{background:#fff;border-bottom:3px solid var(--gold);padding:10px 14px}
+.brand-in{max-width:780px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.brand img{height:54px;width:auto}
+.brand h1{margin:0;font-family:'Cairo','Tajawal',sans-serif;font-size:18px;color:var(--navy);font-weight:800;line-height:1.3}
+.brand p{margin:0;font-size:13px;color:var(--gold2);font-weight:700}
+
+/* البطاقات */
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 2px 10px rgba(8,75,140,.06);margin-bottom:14px;position:relative;overflow:hidden}
+.card.accent::before{content:"";position:absolute;top:0;right:0;width:6px;height:100%;background:var(--gold)}
+h2{font-family:'Cairo','Tajawal',sans-serif;color:var(--navy);font-size:20px;margin:0 0 10px}
+h3{color:var(--navy);font-size:16px;margin:16px 0 8px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.fact{background:var(--cream);border:1px solid #f0e2b6;border-radius:12px;text-align:center;padding:10px 6px}
+.fact b{display:block;font-size:24px;color:var(--navy);font-weight:800;line-height:1.2}
+.fact span{font-size:12.5px;color:var(--text2);font-weight:700}
+.rules{margin:0;padding:0;list-style:none}
+.rules li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.rules li:last-child{border-bottom:0}
+.rules .dot{flex:0 0 26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:13px 22px;font-size:16px;font-weight:800;transition:.15s}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy2)}
+.btn-gold{background:var(--gold);color:var(--navy2)}
+.btn-ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn-ghost:hover{border-color:var(--gold)}
+.btn-block{width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.note{background:#fff8e6;border:1px solid #f3dc9b;border-radius:10px;padding:10px 12px;font-size:13.5px;color:#6b5512;margin-top:12px}
+
+/* شريط الاختبار */
+.bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(8,75,140,.06)}
+.bar-in{max-width:780px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:10px}
+.sec-name{font-weight:800;color:var(--navy);font-size:15px;white-space:nowrap}
+.sec-sub{font-size:12px;color:var(--text2);font-weight:700}
+.timer{margin-inline-start:auto;font-family:'Cairo',sans-serif;font-weight:800;font-size:20px;color:var(--navy);background:var(--cream);border:1.5px solid #f0e2b6;border-radius:10px;padding:2px 12px;direction:ltr;min-width:92px;text-align:center}
+.timer.warn{color:#fff;background:var(--red);border-color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.75}}
+.progress{height:4px;background:var(--line)}
+.progress i{display:block;height:100%;background:var(--gold);transition:width 1s linear}
+.secdots{max-width:780px;margin:0 auto;padding:0 14px 8px;display:flex;gap:5px}
+.secdots span{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.secdots span.done{background:var(--navy)}
+.secdots span.cur{background:var(--gold)}
+
+/* السؤال */
+.qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.qnum{background:var(--navy);color:#fff;border-radius:20px;padding:3px 12px;font-weight:800;font-size:14px}
+.flag{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--text2)}
+.flag.on{background:#fff3d6;border-color:var(--gold);color:#8a6100}
+.stem{font-size:17px;font-weight:700;line-height:1.75;margin-bottom:14px;overflow-x:auto}
+.stem pre,.stem code{direction:ltr;text-align:left}
+.stem pre{background:#f3f7fc;border-radius:8px;padding:10px;overflow-x:auto;font-size:14px}
+.stem img{max-width:100%;height:auto}
+.stem table{border-collapse:collapse;margin:8px auto;font-size:14px}
+.stem td,.stem th{border:1px solid var(--line);padding:4px 8px}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;align-items:center;gap:11px;width:100%;text-align:right;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;font-size:15.5px;color:var(--text);line-height:1.5}
+.opt:hover{border-color:var(--gold);background:#fffaf0}
+.opt .ob{flex:0 0 30px;height:30px;border-radius:50%;background:#eef3fb;color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.opt .ot{flex:1;min-width:0;overflow-x:auto}
+.opt.sel{border-color:var(--navy);background:#eef3fb}
+.opt.sel .ob{background:var(--navy);color:#fff}
+.nav{display:flex;gap:10px;margin-top:14px}
+.nav .btn{flex:1}
+
+/* لوحة الأسئلة */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:7px}
+.gq{height:40px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-weight:800;color:var(--text2);font-size:14px;position:relative}
+.gq.ans{background:var(--navy);border-color:var(--navy);color:#fff}
+.gq.cur{outline:3px solid var(--gold);outline-offset:1px}
+.gq.flg::after{content:"";position:absolute;top:3px;left:3px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--text2);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-left:4px;border:1.5px solid var(--line)}
+
+/* نافذة التأكيد */
+.modal{position:fixed;inset:0;background:rgba(10,25,50,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal .card{max-width:440px;width:100%;margin:0}
+.modal .row{display:flex;gap:10px;margin-top:14px}
+.modal .row .btn{flex:1}
+
+.namebox{margin-top:16px}
+.namebox label{display:block;font-weight:800;color:var(--navy);font-size:14.5px;margin-bottom:6px}
+.namebox input{width:100%;font-family:inherit;font-size:16px;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--text)}
+.namebox input:focus{outline:none;border-color:var(--gold)}
+.namebox small{display:block;color:var(--text2);font-size:12.5px;margin-top:5px}
+.qcode{font-size:12px;color:var(--text2);font-weight:700;margin-inline-start:8px}
+/* اختيار النموذج */
+.forms{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:6px}
+.fm{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;text-align:center;font-weight:800;color:var(--navy);font-size:15px;line-height:1.3}
+.fm small{display:block;font-size:11.5px;font-weight:700;color:var(--text2);margin-top:3px}
+.fm:hover{border-color:var(--gold);background:#fffaf0}
+.fm.done{background:#eef3fb;border-color:#c9d8ee}
+.fm.done small{color:var(--navy)}
+.fm.prog small{color:#b07d00}
+/* سلم المستويات */
+.ladder{position:relative;height:14px;border-radius:7px;background:linear-gradient(270deg,#fdecea 0 50%,#fff3d6 50% 70%,#e3eefb 70% 80%,#e6f5ec 80% 100%);margin:30px 0 30px}
+.ladder .mk{position:absolute;top:-4px;width:2px;height:22px;background:var(--text2)}
+.ladder .mk span{position:absolute;top:24px;right:50%;transform:translateX(50%);white-space:nowrap;font-size:10.5px;font-weight:700;color:var(--text2)}
+.ladder .me{position:absolute;top:-26px;transform:translateX(50%);background:var(--navy);color:#fff;font-weight:800;font-size:12px;border-radius:8px;padding:1px 7px;white-space:nowrap}
+.ladder .me::after{content:"";position:absolute;bottom:-5px;left:50%;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:var(--navy)}
+/* النتائج */
+.score{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.ring{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;flex:0 0 auto}
+.ring b{font-size:30px;font-family:'Cairo',sans-serif;color:var(--navy);line-height:1}
+.ring span{font-size:12px;color:var(--text2);font-weight:700}
+.ring-in{width:96px;height:96px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.verdict{flex:1;min-width:200px}
+.verdict .tag{display:inline-block;border-radius:20px;padding:3px 12px;font-weight:800;font-size:14px}
+.row-st{display:grid;grid-template-columns:1fr 110px 52px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.row-st:last-child{border-bottom:0}
+.row-st .nm{font-weight:700}
+.row-st .nm small{display:block;color:var(--text2);font-weight:500;font-size:12px}
+.meter{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:5px}
+.pct{font-weight:800;text-align:left;direction:ltr}
+.lvl-hi{color:var(--green)}.lvl-mid{color:#b07d00}.lvl-lo{color:var(--red)}
+.bg-hi{background:var(--green)}.bg-mid{background:var(--gold)}.bg-lo{background:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:#fdecea;color:#a3302c;border-radius:20px;padding:4px 11px;font-size:13px;font-weight:700}
+.chip.ok{background:#e6f5ec;color:#04733a}
+.rev{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+.rev .h{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--text2);font-weight:700;margin-bottom:6px}
+.rev .stem{font-size:15px;margin-bottom:8px}
+.rev .o{padding:6px 10px;border-radius:8px;font-size:14px;margin:4px 0;border:1px solid var(--line)}
+.rev .o.c{background:#e6f5ec;border-color:#9fd8b6}
+.rev .o.w{background:#fdecea;border-color:#f1b0ac}
+.rev .ex{background:#f3f7fc;border-right:4px solid var(--navy);border-radius:8px;padding:9px 12px;font-size:13.5px;margin-top:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;font-weight:700;font-size:13px;color:var(--text2)}
+.tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.foot{text-align:center;color:var(--text2);font-size:12.5px;margin-top:20px}
+.foot a{color:var(--navy);font-weight:700;text-decoration:none}
+/* تعديل ألوان المعيار الأول (كانت لخلفية داكنة) */
+.s1 .qop{background:#f3f7fc!important;color:var(--navy)!important;border-color:#d6e2f2!important}
+.s1 .estep{background:#f3f7fc!important;color:var(--text)!important}
+.s1 .copy-btn{display:none}
+@media (max-width:520px){
+  .facts{grid-template-columns:repeat(3,1fr)}
+  .fact b{font-size:20px}
+  .row-st{grid-template-columns:1fr 70px 46px}
+  .stem{font-size:16px}
+}
+@media print{
+  .bar,.nav,.btn,.tabs{display:none!important}
+  body{background:#fff}
+}
+.s1 .qop{font-family: 'Courier New',monospace; background: rgba(0,0,0,0.3); border: 1px solid rgba(201,152,42,0.3); border-radius: 7px; padding: 7px 12px; font-size: 0.95rem; color: #f0c040; display: block; margin: 5px 0 3px; letter-spacing: 1px; direction: ltr; overflow-x: auto; white-space: nowrap; max-width: 100%;}
+.s1 .estep{background:rgba(255,255,255,0.06); border-radius:5px; padding:4px 9px; margin:3px 0; font-family:'Courier New',monospace; font-size:0.83rem; color:#e0edff; direction:ltr; text-align:left;}
+.s1 .qop{font-family: 'Courier New',monospace; background: rgba(0,0,0,0.3); border: 1px solid rgba(201,152,42,0.3); border-radius: 7px; padding: 7px 12px; font-size: 0.95rem; color: #f0c040; display: inline-block; margin: 5px 0 3px; letter-spacing: 2px; white-space: pre; direction: ltr;}
+.s1 .estep{background: rgba(255,255,255,0.06); border-radius: 5px; padding: 4px 9px; margin: 3px 0; font-family: 'Courier New',monospace; font-size: 0.83rem; color: #e0edff; direction: ltr; text-align: left;}
+.s1 .qop{font-family: 'Courier New',monospace; background: rgba(0,0,0,0.3); border: 1px solid rgba(201,152,42,0.3); border-radius: 7px; padding: 7px 12px; font-size: 0.95rem; color: #f0c040; display: block; margin: 5px 0 3px; letter-spacing: 1px; direction: ltr; overflow-x: auto; white-space: nowrap; max-width: 100%;}
+.s1 .estep{background:rgba(255,255,255,0.06); border-radius:5px; padding:4px 9px; margin:3px 0; font-family:'Courier New',monospace; font-size:0.83rem; color:#e0edff; direction:ltr; text-align:left;}
+.s1 .qop{display: block !important;
+    overflow-x: scroll !important;
+    white-space: nowrap !important;
+    width: 100% !important;
+    direction: ltr !important;
+    text-align: left !important;
+    font-size: 0.75rem !important;
+    box-sizing: border-box !important;
+    padding: 8px 10px !important;
+    -webkit-overflow-scrolling: touch !important;}
+.s1 .estep{direction: rtl !important; 
+    text-align: right !important; 
+    font-family: Arial, sans-serif !important;
+    font-size: 0.88rem !important;
+    color: #e0edff !important;
+    unicode-bidi: plaintext !important;}
+.s1 .estep-wrap{position: relative;}
+.s1 .estep-wrap .estep{padding-left: 50px !important;}
+.s2 .fig{display:block;width:100%;max-width:440px;height:auto;margin:4px auto 12px;direction:ltr;background:var(--soft);border-radius:8px;padding:8px}
+.s2 .fig .g{fill:none;stroke:var(--ink);stroke-width:2.2}
+.s2 .fig .w{fill:none;stroke:var(--ink);stroke-width:1.8}
+.s2 .fig .dot{fill:var(--ink)}
+.s2 .fig text{fill:var(--ink);font:600 15px "Segoe UI",Arial,sans-serif}
+.s2 .opts label .en{direction:ltr;unicode-bidi:isolate}
+.s2 .h{font-family:"Cairo",sans-serif;font-weight:800;color:var(--blue)}
+.s2 .x{color:var(--mute)}
+.s2 .r{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line)}
+.s2 .r b{color:var(--blue)}
+.s3 .opts label .en{direction:ltr;unicode-bidi:isolate}
+.s3 .h{font-family:"Cairo",sans-serif;font-weight:800;color:var(--blue)}
+.s3 .x{color:var(--mute)}
+.s3 .r{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line)}
+.s3 .r b{color:var(--blue)}
+.s5 .optxt{font-size:14.5px;line-height:1.5;}
+.s6 .optxt{line-height: 1.55;}
+.s7 .optxt{font-size:14.5px;line-height:1.5;}
+.s8 .optxt{line-height: 1.55;}
+.s10 .opts label .en{direction:ltr;unicode-bidi:isolate}
+.s10 .h{font-family:"Cairo",sans-serif;font-weight:800;color:var(--blue)}
+.s10 .x{color:var(--mute)}
+.s10 .r{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line)}
+.s10 .r b{color:var(--blue)}
+.s10 .cci{vertical-align:middle}
+.s10 .cci .ib{fill:var(--card);stroke:var(--ink);stroke-width:3}
+.s10 .cci .if{fill:var(--ink)}
+.s10 .cci .it{fill:var(--ink);font:700 20px Arial,sans-serif}
+.s10 .cci .il{stroke:var(--ink);stroke-width:3}
+.s10 .cci .ia{fill:none;stroke:var(--ink);stroke-width:3.4}
+.s10 .qicon{display:flex;justify-content:center;margin:2px 0 12px}
+.s10 .qicon .cci{width:64px;height:64px}
+.s10 .ccb{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;direction:ltr}
+.s10 .cct{font:800 16px Arial,sans-serif;border:3px solid var(--ink);border-radius:50%;width:34px;height:34px;line-height:28px;text-align:center;color:var(--ink)}
+.s10 .ccw{display:inline-flex;flex-direction:column;align-items:center;line-height:1}
+.s10 .ccw b{font:700 10px Arial,sans-serif;color:var(--ink);margin-top:2px}
+.s11 .optxt{font-size:14.5px;line-height:1.5;}
+.s12 .optxt{font-size:14.5px;line-height:1.5;}
+.s13 .optxt{font-size:14.5px;line-height:1.5;}
+.s13 .fig{text-align:center;margin:0 0 14px;}
+.s13 .fig svg{max-width:100%;height:auto;}
+.s14 .optxt{font-size:14.5px;line-height:1.5;}
+.s15 .optxt{font-size:14.5px;line-height:1.5;}
+.s15 .fig{text-align:center;margin:0 0 12px;direction:ltr}
+.s15 .fig svg{max-width:100%;height:auto}
+.s15 pre.code{direction:ltr;text-align:left;background:#f3f7fc;border:1px solid #dde5f0;border-radius:8px;padding:10px 12px;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.6;overflow-x:auto;margin:0 0 12px;white-space:pre}
+.s16 .optxt{font-size:14.5px;line-height:1.5;}
+.s16 .tbl{margin:0 0 12px;overflow-x:auto}
+.s16 .tbl table{border-collapse:collapse;width:100%;font-size:13px;text-align:center}
+.s16 .tbl th{background:#E8AD28;color:#16233C;padding:6px 4px;font-size:12px}
+.s16 .tbl td{border:1px solid #e3e8f0;padding:5px 4px}
+.s16 .tbl tr:nth-child(even) td{background:#fff8e6}
+.s16 .ar{unicode-bidi:isolate;direction:rtl}
+.s16 pre.code{direction:ltr;text-align:left;background:#f3f7fc;border:1px solid #dde5f0;border-radius:8px;padding:10px 12px;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.6;overflow-x:auto;margin:0 0 12px;white-space:pre}
+.s4 .optxt{line-height: 1.55;}
+.s9 .optxt{line-height: 1.55;}
+</style>
+</head>
+<body>
+
+<header class="brand"><div class="brand-in">
+  <img src="data:image/jpeg;base64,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" alt="محمد السواط">
+  <div><h1 id="hTitle">الاختبار التشخيصي المحاكي</h1><p>الرخصة المهنية — تخصص الحاسب الآلي</p></div>
+</div></header>
+
+<!-- شاشة البداية -->
+<main id="vStart" class="wrap hidden">
+  <div class="card accent">
+    <h2 id="startTitle">قبل ما تبدأ</h2>
+    <p style="margin:0">اختبار يحاكي اختبار قياس في الوقت والأقسام، ويغطي المعايير الستة عشر بنفس أوزانها النسبية. في النهاية تطلع درجتك من 100 ومستواك (ممارس، متقدم، خبير)، وتقرير يحدد نقاط قوتك وضعفك في كل معيار.</p>
+    <div class="facts">
+      <div class="fact"><b id="fTotal">88</b><span>سؤال</span></div>
+      <div class="fact"><b id="fSec">4</b><span>أجزاء</span></div>
+      <div class="fact"><b id="fMin">25</b><span>دقيقة لكل جزء</span></div>
+    </div>
+    <h3>قواعد الاختبار</h3>
+    <ul class="rules">
+      <li><span class="dot">1</span><span>ترتيب الأجزاء يختلف من مختبِر لآخر، ولكل جزء وقت مستقل، وتقدر تتنقل بين أسئلة الجزء وتراجعها وتعدّل إجاباتك.</span></li>
+      <li><span class="dot">2</span><span>الأجزاء تمشي ورا بعض بدون توقف: إذا خلص وقت الجزء يبدأ اللي بعده تلقائيًا، ومجموع وقت الاختبار 100 دقيقة بالضبط.</span></li>
+      <li><span class="dot">3</span><span>تقدر تنهي الجزء قبل وقته وتنتقل، لكن <b>ما تقدر ترجع له أبدًا</b>، والوقت الباقي منه ما ينضاف للجزء اللي بعده.</span></li>
+      <li><span class="dot">4</span><span>علّم أي سؤال تبي ترجع له بزر «للمراجعة» داخل نفس الجزء.</span></li>
+      <li><span class="dot">5</span><span>ما فيه إجابات صحيحة أثناء الاختبار. التصحيح والشرح يظهرون بعد ما تخلص.</span></li>
+    </ul>
+    <div class="note" id="winNote" style="display:none"></div>
+    <div class="note">جهّز نفسك قبل ما تبدأ: مكان هادئ، وورقة وقلم، وجوال مشحون. الوقت يمشي حتى لو قفلت الصفحة.</div>
+    <div class="namebox"><label for="nameIn">اسمك أو كنيتك أو رمز تختاره (اختياري)</label>
+      <input id="nameIn" type="text" maxlength="40" autocomplete="off" placeholder="مثال: أبو فهد، أو T-17">
+      <small>يظهر في تقريرك وفي ملخص النتيجة لو حبيت ترسلها. ما يُرسل لأي جهة.</small></div>
+    <div style="margin-top:16px" id="formGrid"></div>
+  </div>
+</main>
+
+<main id="vGate" class="wrap hidden">
+  <div class="card accent" style="text-align:center">
+    <h2 id="gTitle"></h2>
+    <p id="gText" style="margin:0;color:var(--text2);font-size:15px"></p>
+    <div class="timer" id="gTimer" style="display:inline-block;margin-top:14px;font-size:34px;padding:6px 20px"></div>
+    <div id="gPrep">
+      <div class="facts" style="margin-top:18px">
+        <div class="fact"><b>88</b><span>سؤال</span></div>
+        <div class="fact"><b>4</b><span>أجزاء</span></div>
+        <div class="fact"><b>100</b><span>دقيقة</span></div>
+      </div>
+      <div class="note" style="text-align:right">جهّز نفسك قبل ما يبدأ: ورقة وقلم، ومكان هادي، وجوال مشحون، و100 دقيقة ما أحد يقطعها عليك.</div>
+    </div>
+  </div>
+</main>
+
+<!-- شاشة الاختبار -->
+<div id="vExam" class="hidden">
+  <div class="bar">
+    <div class="bar-in">
+      <div><div class="sec-name" id="secName">الجزء 1</div><div class="sec-sub" id="secSub"></div></div>
+      <div class="timer" id="timer">25:00</div>
+    </div>
+    <div class="secdots" id="secDots"></div>
+    <div class="progress"><i id="tprog"></i></div>
+  </div>
+  <main class="wrap">
+    <div class="card accent">
+      <div class="qmeta"><span><span class="qnum" id="qNum">1</span><span class="qcode" id="qCode"></span></span><button class="flag" id="flagBtn" data-act="flag">⚑ للمراجعة</button></div>
+      <div class="stem" id="qStem"></div>
+      <div class="opts" id="qOpts"></div>
+      <div class="nav">
+        <button class="btn btn-ghost" data-act="prev">→ السابق</button>
+        <button class="btn btn-primary" data-act="next">التالي ←</button>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <b style="color:var(--navy)">أسئلة هذا الجزء</b><span id="ansCount" style="font-size:13px;color:var(--text2);font-weight:700"></span>
+      </div>
+      <div class="grid" id="qGrid"></div>
+      <div class="legend"><span><i style="background:var(--navy);border-color:var(--navy)"></i>مجاب</span><span><i></i>غير مجاب</span><span><i style="background:var(--gold);border-color:var(--gold);border-radius:50%"></i>للمراجعة</span></div>
+      <button class="btn btn-gold btn-block" style="margin-top:14px" data-act="endSec" id="endBtn">إنهاء الجزء والانتقال</button>
+    </div>
+  </main>
+</div>
+
+<!-- بين الأجزاء -->
+<main id="vBreak" class="wrap hidden">
+  <div class="card accent" style="text-align:center">
+    <h2 id="brkTitle">انتهى الجزء 1</h2>
+    <p id="brkText" style="margin:0 0 14px;color:var(--text2)"></p>
+    <button class="btn btn-primary btn-block" data-act="nextSec" id="brkBtn">ابدأ الجزء التالي</button>
+  </div>
+</main>
+
+<!-- النتائج -->
+<main id="vResult" class="wrap hidden">
+  <div class="note hidden" id="rClosed" style="margin:0 0 14px">انتهى وقت الاختبار الساعة 12:00 بالليل، فانقفل اختبارك وهذي نتيجتك على الأسئلة اللي جاوبتها.</div>
+  <div class="card accent">
+    <h2 id="rTitle">نتيجتك التشخيصية</h2>
+    <div class="score">
+      <div class="ring" id="ring"><div class="ring-in"><b id="rPct">0%</b><span id="rRaw"></span></div></div>
+      <div class="verdict"><span class="tag" id="rTag"></span><p id="rMsg" style="margin:8px 0 0;font-size:14.5px"></p></div>
+    </div>
+    <div class="ladder" id="ladder"></div>
+    <p id="rNext" style="margin:0;font-size:14px;font-weight:700;color:var(--navy)"></p>
+    <p style="margin:6px 0 0;font-size:12.5px;color:var(--text2)">طريقة الحساب: عدد الإجابات الصحيحة ÷ 88 × 100. ودرجات القطع: 50 ممارس، 70 متقدم، 80 خبير.</p>
+  </div>
+  <div class="card"><h3 style="margin-top:0">الأولوية في المذاكرة</h3><p style="margin:0 0 8px;font-size:13.5px;color:var(--text2)">المعايير الأضعف عندك مرتبة حسب وزنها في الاختبار، يعني ابدأ بالأعلى.</p><div class="chips" id="rPrio"></div></div>
+  <div class="card"><h3 style="margin-top:0">حسب المجال</h3><div id="rDomains"></div></div>
+  <div class="card"><h3 style="margin-top:0">حسب المعيار</h3><div id="rStds"></div></div>
+  <div class="card"><h3 style="margin-top:0">حسب الجزء والوقت</h3><div id="rSecs"></div></div>
+  <div class="card">
+    <h3 style="margin-top:0">مراجعة الإجابات</h3>
+    <div class="tabs" id="revTabs">
+      <button class="on" data-act="rev" data-f="wrong">الخاطئة</button>
+      <button data-act="rev" data-f="blank">المتروكة</button>
+      <button data-act="rev" data-f="all">الكل</button>
+    </div>
+    <div id="rReview"></div>
+  </div>
+  <div class="card" style="display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn btn-primary" style="flex:1" data-act="copy" id="copyBtn">نسخ ملخص النتيجة</button>
+    <button class="btn btn-ghost" style="flex:1" data-act="home">الصفحة الرئيسية</button>
+  </div>
+  <div class="foot">إعداد: <a href="https://alsuwatedu.com">محمد السواط</a> — مدرب الرخصة المهنية حاسب آلي<br>#محمد_السواط_رخصة_الحاسب</div>
+</main>
+
+<div id="toast" class="hidden" style="position:fixed;bottom:18px;right:14px;left:14px;max-width:560px;margin:0 auto;background:var(--navy);color:#fff;border-radius:12px;padding:12px 16px;font-weight:700;font-size:14.5px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.2);text-align:center"></div>
+<div id="modal" class="modal hidden"><div class="card">
+  <h2 id="mTitle">إنهاء الجزء؟</h2>
+  <p id="mText" style="margin:0"></p>
+  <div class="row"><button class="btn btn-ghost" data-act="mNo" id="mNo">رجوع للجزء</button><button class="btn btn-primary" data-act="mYes" id="mYes">نعم، أنهِ الجزء</button></div>
+</div></div>
+
+<script>
+/* ============ الإعدادات ============ */
+var CONFIG = { total: 88, sections: 4, minutes: 25, version: "f1v1" };
+var FORMS = [[9, 33, 56, 37, 25, 78, 14, 45, 70, 67, 5, 82, 46, 59, 43, 20, 1, 15, 42, 53, 26, 57, 81, 72, 75, 80, 60, 52, 32, 68, 12, 71, 61, 65, 10, 16, 17, 35, 24, 64, 41, 2, 63, 11, 51, 79, 19, 29, 86, 38, 30, 4, 54, 66, 62, 31, 83, 55, 58, 77, 44, 18, 49, 69, 48, 28, 21, 50, 85, 39, 34, 0, 23, 74, 7, 87, 76, 8, 3, 40, 22, 47, 27, 6, 84, 13, 73, 36]];
+var FORM_NO = 1;
+var WINDOW = {"open":1795885200000,"close":1795899600000};
+var LEVELS = [{min:80,name:"خبير"},{min:70,name:"متقدم"},{min:50,name:"ممارس"}];
+var STANDARDS = [{"id": 1, "short": "أنظمة الأعداد", "w": 4}, {"id": 2, "short": "الدوائر المنطقية", "w": 3}, {"id": 3, "short": "معمارية الحاسب", "w": 3}, {"id": 4, "short": "الشبكات", "w": 8}, {"id": 5, "short": "البرمجة", "w": 14}, {"id": 6, "short": "قواعد البيانات", "w": 8}, {"id": 7, "short": "الأمن السيبراني", "w": 5}, {"id": 8, "short": "نظم التشغيل", "w": 8}, {"id": 9, "short": "تطبيقات الحاسب والإنترنت", "w": 14}, {"id": 10, "short": "أخلاقيات الحاسب", "w": 4}, {"id": 11, "short": "أدوات التقنية الرقمية", "w": 7}, {"id": 12, "short": "استراتيجيات تدريس الحاسب", "w": 7}, {"id": 13, "short": "مناهج الحاسب", "w": 4}, {"id": 14, "short": "الأبحاث الحديثة", "w": 3}, {"id": 15, "short": "التفكير والخوارزميات", "w": 4}, {"id": 16, "short": "تحليل البيانات", "w": 4}];
+var DOMAINS = [{"name": "الحاسب والرياضيات", "w": 7, "stds": [1, 2]}, {"name": "هندسة الحاسب", "w": 11, "stds": [3, 4]}, {"name": "علوم الحاسب", "w": 35, "stds": [5, 6, 7, 8]}, {"name": "تطبيقات الحاسب", "w": 18, "stds": [9, 10]}, {"name": "الحاسب والتعليم", "w": 7, "stds": [11]}, {"name": "استراتيجيات التدريس", "w": 14, "stds": [12, 14, 15]}, {"name": "الحاسب والمنهج", "w": 8, "stds": [13, 16]}];
+var BANK = [{"std": 1, "stem": "عند تحويل العدد F12 من النظام السادس عشري إلى النظام الثنائي، فإن الناتج الصحيح هو:", "opts": ["111100010010", "11100111010", "111100010010", "111110010010"], "correct": 0, "exp": "<div class=\"estep-wrap\"><div class=\"estep\">F = 1111<\/div><\/div><div class=\"estep-wrap\"><div class=\"estep\">1 = 0001<\/div><\/div><div class=\"estep-wrap\"><div class=\"estep\">2 = 0010<\/div><\/div><div class=\"estep-wrap\"><div class=\"estep\">✅ النتيجة: 111100010010<\/div><\/div>"}, {"std": 1, "stem": "ما ناتج تبسيط التعبير المنطق التالي باستخدام قوانين الجبر البولياني؟ A.B + A.B̄", "opts": ["1", "B′", "A", "B"], "correct": 2, "exp": "<div class=\"estep-wrap\"><div class=\"estep\">A.B + A.B′ = A(B+B′)<\/div><\/div><div class=\"estep-wrap\"><div class=\"estep\">B+B′ = 1<\/div><\/div><div class=\"estep-wrap\"><div class=\"estep\">✅ A×1 = A<\/div><\/div>"}, {"std": 1, "stem": "في قوانين الجبر البولي A + 1 يساوي:", "opts": ["A", "1", "0", "A.1"], "correct": 1, "exp": "<div class=\"estep-wrap\"><div class=\"estep\">A + 1 = 1 ✅<\/div><\/div><div class=\"estep\">لأن 1 يسيطر على عملية OR<\/div>"}, {"std": 1, "stem": "باستخدام خرائط كارنوف أوجد ناتج التبسيط للشكل التالي:\n<img alt=\"خريطة كارنوف\" src=\"data:image/jpeg;base64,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61c1KNSNSc3He3XsjSTi4pX2LlFU/sf/AE3l/wC+v/rUfY/+m8v/AH1/9aun2k/5PxM+WPcuUVT+x/8ATeX/AL6/+tR9j/6by/8AfX/1qPaT/k/EOWPcuUVT+x/9N5f++v8A61H2P/pvL/31/wDWo9pP+T8Q5Y9y5WVo/wDx6v8A9dZP/QjVn7H/ANN5f++v/rVHFp0cKlIpZFBJP3u55Pauacajqxny6JPr3t/kaJxUXG5oUVT+x/8ATeX/AL6/+tR9j/6by/8AfX/1q6faT/k/Ez5Y9y5RVP7H/wBN5f8Avr/61H2P/pvL/wB9f/Wo9pP+T8Q5Y9y5RVP7H/03l/76/wDrUfY/+m8v/fX/ANaj2k/5PxDlj3LlZV9/yENO/wCukn/otqs/Y/8ApvL/AN9f/WqN9OjkeOR5pC0RJU7uhIwe3oa5sVGrUioqPWL37NP9DSk4xd79/wAjQoqn9j/6by/99f8A1qPsf/TeX/vr/wCtXT7Sf8n4mfLHuXKKp/Y/+m8v/fX/ANaj7H/03l/76/8ArUe0n/J+Icse5coqn9j/AOm8v/fX/wBaj7H/ANN5f++v/rUe0n/J+Icse5coPSqf2P8A6by/99f/AFqPsf8A03l/76/+tR7Sf8n4hyx7lfRv+Qen+/L/AOjGrUqC2t47SFYIs7VJPJyfmJJ/U1PU4Gi6dGFOW6SX3IK0lKba7hRRRXUZhRRRQAUUUUAFFFFAH//T/n/r+339k7/k1n4N/wDYmeHv/TdBX8QVf2+/snf8ms/Bv/sTPD3/AKboKAPf6KKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/1P5/6/t9/ZO/5NZ+Df8A2Jnh7/03QV/EFX9vv7J3/JrPwb/7Ezw9/wCm6CgD3+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA/9X+f+v7ff2Tv+TWfg3/ANiZ4e/9N0FfxBV/b7+yd/yaz8G/+xM8Pf8ApugoA9/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP/Z\" style=\"max-width:100%;border-radius:8px;margin:8px 0;background:#fff;padding:8px;\"/>", "opts": ["Y = C̄D + AB̄ + BD̄", "Y = C̄D + AB̄ + BD̄", "Y = C̄D + ĀB̄ + BD̄", "Y = CD + ĀB̄ + BD̄"], "correct": 1, "exp": "<div class=\"estep\">مجموعة 1: عمود C̄D كاملاً ثم C̄D<\/div><div class=\"estep\">مجموعة 2: صف AB̄ كاملاً ثم AB̄<\/div><div class=\"estep-wrap\"><div class=\"estep\">مجموعة 3: B=1 و D=0 ثم BD̄<\/div><\/div><div class=\"estep-wrap\"><div class=\"estep\">✅ Y = C̄D + AB̄ + BD̄<\/div><\/div>"}, {"std": 2, "stem": "يتم نقل البيانات على ........ من جهاز الحاسب إلى كرت الشبكة، ثم يتم نقلها على ........ عبر كيبل الشبكة", "opts": ["<span>التوازي، التوازي<\/span>", "<span>التوازي، التوالي<\/span>", "<span>التوالي، التوالي<\/span>", "<span>التوالي، التوازي<\/span>"], "correct": 1, "exp": "<p><span class=\"h\">الإجابة (ب): التوازي، التوالي<\/span><\/p><p>داخل الجهاز تنتقل البيانات على التوازي إلى كرت الشبكة، ثم يرسلها الكرت على التوالي عبر الكيبل خانةً بعد خانة.<\/p><p class=\"x\"><b>استبعاد البقية:<\/b> بقية الترتيبات إما تعكس المسار أو توحّد الطريقتين، والكيبل يرسل الخانات متتالية.<\/p><p class=\"r\"><b>القاعدة:<\/b> داخل الجهاز توازي، وخارجه على الكيبل توالي.<\/p>"}, {"std": 2, "stem": "دائرة منتقي البيانات (Multiplexer) تمتلك:", "opts": ["<span>مدخل واحد ومخرج واحد<\/span>", "<span>مدخل واحد وأكثر من مخرج<\/span>", "<span>أكثر من مدخل ومخرج واحد<\/span>", "<span>لا شيء مما سبق<\/span>"], "correct": 2, "exp": "<p><span class=\"h\">الإجابة (ج): أكثر من مدخل ومخرج واحد<\/span><\/p><p>منتقي البيانات له عدة مداخل ومخرج واحد، ويختار المدخل المطلوب عبر خطوط الاختيار.<\/p><p class=\"x\"><b>استبعاد البقية:<\/b> مدخل واحد وعدة مخارج وصفُ المفرّق، ومدخل واحد ومخرج واحد لا يحتاج اختيارًا أصلًا.<\/p><p class=\"r\"><b>القاعدة:<\/b> منتقي البيانات هو نفسه الدامج: كثير يدخل وواحد يطلع.<\/p>"}, {"std": 2, "stem": "يُعرف بالمزلاج الثابت ويُبنى باستخدام بوابتين NOR:", "opts": ["<span class=\"en\">JK flip-flop<\/span>", "<span class=\"en\">T flip-flop<\/span>", "<span class=\"en\">D flip-flop<\/span>", "<span class=\"en\">SR flip-flop<\/span>"], "correct": 3, "exp": "<p><span class=\"h\">الإجابة (د): <span class=\"en\">SR flip-flop<\/span><\/span><\/p><p>المزلاج الثابت الأساسي يُبنى ببوابتي NOR متقاطعتين، وهو مزلاج SR الأساسي.<\/p><p class=\"x\"><b>استبعاد البقية:<\/b> قلابات JK وT وD تُشتق منه بإضافة بوابات وساعة.<\/p><p class=\"r\"><b>القاعدة:<\/b> بوابتين NOR متقاطعتين تعني مزلاج SR على طول.<\/p>"}, {"std": 3, "stem": "تُخزّن نتائج العمليات الحسابية والمنطقية في:", "opts": ["<span class=\"en\">Accumulator<\/span>", "<span class=\"en\">Current Instruction Register<\/span>", "<span class=\"en\">Memory Data Register<\/span>", "<span class=\"en\">Program Counter<\/span>"], "correct": 0, "exp": "<p><span class=\"h\">الإجابة (أ): <span class=\"en\">Accumulator<\/span><\/span><\/p><p>المركم (Accumulator - المجمّع) مسجل خاص يحفظ نتائج العمليات الحسابية والمنطقية.<\/p><p class=\"x\"><b>استبعاد البقية:<\/b> مسجل التعليمة الحالية يحفظ التعليمة، ومسجل بيانات الذاكرة يحفظ ما يُقرأ من الذاكرة أو يُكتب إليها، وعداد البرنامج يحفظ عنوان التعليمة التالية.<\/p><p class=\"r\"><b>القاعدة:<\/b> نتائج الحساب في المركم، والتعليمة في مسجل التعليمات، والعنوان التالي في عداد البرنامج.<\/p>"}, {"std": 3, "stem": "الذاكرة التي لا يمكن تعديل محتواها وتحتوي على بيانات الشركة المصنعة هي:", "opts": ["<span class=\"en\">Hard Disk<\/span>", "<span class=\"en\">RAM<\/span>", "<span class=\"en\">Data Register<\/span>", "<span class=\"en\">ROM<\/span>"], "correct": 3, "exp": "<p><span class=\"h\">الإجابة (د): <span class=\"en\">ROM<\/span><\/span><\/p><p>ذاكرة القراءة فقط (ROM - Read Only Memory) تحمل بيانات المصنّع ولا يُعدَّل محتواها.<\/p><p class=\"x\"><b>استبعاد البقية:<\/b> الرام تُكتب وتُمسح باستمرار، والقرص الصلب قابل للتعديل، ومسجل البيانات مؤقت.<\/p><p class=\"r\"><b>القاعدة:<\/b> ثابتة ومن المصنع تعني ROM، ومؤقتة تتغير تعني الرام.<\/p>"}, {"std": 3, "stem": "ذاكرة لا تأتي مبرمجة من المصنع، وتُبرمج مرة واحدة بعد التصنيع:", "opts": ["<span class=\"en\">SRAM<\/span>", "<span class=\"en\">EPROM<\/span>", "<span class=\"en\">DRAM<\/span>", "<span class=\"en\">PROM<\/span>"], "correct": 3, "exp": "<p><span class=\"h\">الإجابة (د): <span class=\"en\">PROM<\/span><\/span><\/p><p>ذاكرة PROM حرف P فيها يعني Programmable أي قابلة للبرمجة، تأتي فارغة وتُبرمج مرة واحدة فقط.<\/p><p class=\"x\"><b>استبعاد البقية:<\/b> SRAM وDRAM ذواكر رئيسية تُكتب وتُمسح باستمرار، وEPROM قابلة للمسح وإعادة البرمجة.<\/p><p class=\"r\"><b>القاعدة:<\/b> حرف P تبرمجها مرة، وحرف E تمسحها وتعيد.<\/p>"}, {"std": 5, "stem": "الطوابير تعمل وفق مبدأ:", "opts": ["<span class=\"optxt\">FILO<\/span>", "<span class=\"optxt\">FIFO<\/span>", "<span class=\"optxt\">FOFI<\/span>", "<span class=\"optxt\">LIFO<\/span>"], "correct": 1, "exp": "الإجابة: FIFO (أول داخل، أول خارج) — هذا هو مبدأ عمل الطابور بالتعريف. أما LIFO/FILO فمبدأ المكدس المعاكس، وFOFI ليس مصطلحًا حقيقيًا."}, {"std": 5, "stem": "من الشروط اللازمة لاستخدام إجراء التكرار (Looping) في لغات البرمجة:", "opts": ["<span class=\"optxt\">تكرار بغير شروط<\/span>", "<span class=\"optxt\">تكرار لا نهائي<\/span>", "<span class=\"optxt\">تكرار بعدد محدد مسبقًا<\/span>", "<span class=\"optxt\">جميع ما سبق<\/span>"], "correct": 2, "exp": "الإجابة: تكرار بعدد محدد مسبقًا — التكرار السليم يحتاج آلية واضحة تُنهيه (شرط منطقي أو عدد تكرارات معروف). أما 'تكرار بغير شروط' فلا يمثل شرطًا عامًا صحيحًا لاستخدام التكرار، و'تكرار لا نهائي' لا يُعد كذلك شرطًا عامًا (وقد يكون غير مرغوب فيه إن لم يكن مقصودًا، مع أنه في حالات معينة كخوادم تنتظر أحداثًا باستمرار يكون لا نهائيًا بشكل مقصود ومطلوب)."}, {"std": 5, "stem": "ما نوع البحث الخوارزمي المناسب لإيجاد موضع الرقم 8 في قائمة أعداد صحيحة مرتبة تنازليًا من 10 إلى 3؟", "opts": ["<span class=\"optxt\">الخطي<\/span>", "<span class=\"optxt\">الثنائي<\/span>", "<span class=\"optxt\">العشوائي<\/span>", "<span class=\"optxt\">العكسي<\/span>"], "correct": 1, "exp": "الإجابة: البحث الثنائي (Binary Search). القائمة مرتبة (تنازليًا من 10 إلى 3)، وهذا الشرط الوحيد اللازم لاستخدام البحث الثنائي — يعمل بنفس الكفاءة سواء كان الترتيب تصاعديًا أو تنازليًا. يقسّم القائمة للنصف في كل خطوة، وهذا أسرع بكثير من فحص كل عنصر واحدًا تلو الآخر (البحث الخطي)، الذي يصلح فقط لو كانت القائمة غير مرتبة أصلًا."}, {"std": 5, "stem": "أسهل اللغات من حيث التعليم والاستخدام:", "opts": ["<span class=\"optxt\">C<\/span>", "<span class=\"optxt\">C++<\/span>", "<span class=\"optxt\">Java<\/span>", "<span class=\"optxt\">Basic<\/span>"], "correct": 3, "exp": "الإجابة: Basic — الاسم نفسه اختصار لـ'تعليمات رمزية للأغراض العامة للمبتدئين' (Beginner's All-purpose Symbolic Instruction Code)، صُممت خصيصًا لتكون أسهل لغة للمبتدئين. أما C وC++ وJava أكثر تعقيدًا نحويًا بكثير."}, {"std": 5, "stem": "الإخراج في لغة (C):", "opts": ["<span class=\"optxt\">Printf<\/span>", "<span class=\"optxt\">On<\/span>", "<span class=\"optxt\">System.out.println<\/span>", "<span class=\"optxt\">Cout<\/span>"], "correct": 0, "exp": "الإجابة: Printf — دالة الإخراج/الطباعة القياسية في لغة C. أما System.out.println خاصة بجافا، وCout خاصة بـC++."}, {"std": 5, "stem": "في هذا النوع.................. نجتاز الشجرة الفرعية اليسرى ثم العقدة الجذرية ثم الشجرة الفرعية اليمنى", "opts": ["<span class=\"optxt\">Pre-order-Traversal<\/span>", "<span class=\"optxt\">Sub-order-Traversal<\/span>", "<span class=\"optxt\">Post-order-Traversal<\/span>", "<span class=\"optxt\">In-order-Traversal<\/span>"], "correct": 3, "exp": "الإجابة: In-order Traversal — ترتيب الزيارة فيه: يسار ← جذر ← يمين (Left, Root, Right)، مطابق تمامًا لنص السؤال. أما Pre-order فجذر-يسار-يمين، وPost-order يسار-يمين-جذر."}, {"std": 5, "stem": "الصيغة الصحيحة للطباعة في (++C):", "opts": ["<span class=\"optxt\">cout&gt;&gt;a&gt;&gt;b;<\/span>", "<span class=\"optxt\">couter&lt;&lt;a,b;<\/span>", "<span class=\"optxt\">cout&lt;&lt;a&lt;&lt;b;<\/span>", "<span class=\"optxt\">cout&lt;&lt;a,b;<\/span>"], "correct": 2, "exp": "الإجابة: cout&lt;&lt;a&lt;&lt;b; — الصيغة النحوية الصحيحة تستخدم عامل الإدراج &lt;&lt; مكررًا لكل قيمة. أما الخيار الأول يستخدم عامل الاستخراج &gt;&gt; (خاص بالإدخال cin لا الإخراج)، والثاني فيه خطأ إملائي (couter بدل cout)، والرابع يستخدم فاصلة غير صحيحة نحويًا."}, {"std": 5, "stem": "أمر صوت الجرس في لغة (++C):", "opts": ["<span class=\"optxt\">/f<\/span>", "<span class=\"optxt\">/u<\/span>", "<span class=\"optxt\">/a<\/span>", "<span class=\"optxt\">/b<\/span>"], "correct": 2, "exp": "الإجابة: \\a — رمز الهروب (Escape Sequence) الخاص بإصدار صوت التنبيه/الجرس (Alert/Bell) في لغة C/C++. أما \\f لتغذية الصفحة، \\b للمسافة الخلفية، ولا وجود لـ\\u بهذا المعنى في C++ القياسية."}, {"std": 5, "stem": "ما هو الأمر المستخدم لتعديل صلاحيات الملفات في نظام التشغيل Unix؟", "opts": ["<span class=\"optxt\">Fork<\/span>", "<span class=\"optxt\">Chmod<\/span>", "<span class=\"optxt\">Pulse<\/span>", "<span class=\"optxt\">Kill<\/span>"], "correct": 1, "exp": "الإجابة: Chmod (Change Mode) — الأمر القياسي في يونكس/لينكس لتعديل صلاحيات الملفات (قراءة/كتابة/تنفيذ). أما Fork لإنشاء عملية جديدة، وKill لإنهاء عملية، وPulse ليس أمرًا حقيقيًا."}, {"std": 6, "stem": "عبارة SQL التالية: Select * from person تقوم بـ:", "opts": ["<span class=\"optxt\">أسماء الحقول person<\/span>", "<span class=\"optxt\">السجلات الموجودة بالجدول person<\/span>", "<span class=\"optxt\">أحجام ومواصفات حقول الجدول person<\/span>", "<span class=\"optxt\">الحقول التي تحوي العلامة * من الجدول person<\/span>"], "correct": 1, "exp": "الرمز * يعني كل الأعمدة، فالعبارة تسترجع جميع السجلات الموجودة في الجدول person."}, {"std": 6, "stem": "في أي مستوى من التطبيع تعتمد بعض الصفات اعتمادًا وظيفيًا على جزء فقط من المفتاح الأساسي المركّب؟", "opts": ["<span class=\"optxt\">BCNF - صيغة بويس-كود العادية (Boyce-Codd Normal Form)<\/span>", "<span class=\"optxt\">1NF الصيغة المعيارية الأولى<\/span>", "<span class=\"optxt\">2NF الصيغة المعيارية الثانية<\/span>", "<span class=\"optxt\">3NF الصيغة المعيارية الثالثة<\/span>"], "correct": 1, "exp": "الجدول في الصيغة الأولى 1NF تكون قيمه ذرّية، لكنه قد يحتوي على اعتماد جزئي (صفة تعتمد على جزء من المفتاح المركّب). فالسؤال يسأل: في أي مستوى يحدث هذا الاعتماد؟ والجواب: في 1NF، لأن الصيغة الثانية 2NF هي التي تُزيله وتمنع وجوده."}, {"std": 6, "stem": "اللغة المستخدمة لتعريف المخطط الداخلي (Internal Schema) في قواعد البيانات هي:", "opts": ["<span class=\"optxt\" dir=\"ltr\">DML<\/span>", "<span class=\"optxt\" dir=\"ltr\">SDL<\/span>", "<span class=\"optxt\" dir=\"ltr\">VDL<\/span>", "<span class=\"optxt\" dir=\"ltr\">DMBC<\/span>"], "correct": 1, "exp": "لغة تعريف التخزين SDL (Storage Definition Language) تُستخدم لتعريف المخطط الداخلي."}, {"std": 6, "stem": "مجموعة من الحقول التي تصف حقيقة عن كيان معين تمثّل:", "opts": ["<span class=\"optxt\">البيانات<\/span>", "<span class=\"optxt\">السجلات<\/span>", "<span class=\"optxt\">الملفات<\/span>", "<span class=\"optxt\">المعلومات<\/span>"], "correct": 1, "exp": "مجموعة الحقول التي تصف كيانًا واحدًا تمثّل السجل (Record)."}, {"std": 6, "stem": "مفتاح يستخدم لتعريف سجل أو أكثر ويُستفاد منه في الوصول إلى مجموعة من السجلات التي تحتوي على قيم مشتركة هو:", "opts": ["<span class=\"optxt\">المفتاح الثانوي<\/span>", "<span class=\"optxt\">المفتاح الأساسي<\/span>", "<span class=\"optxt\">المفتاح الخارجي<\/span>", "<span class=\"optxt\">المفتاح الفريد<\/span>"], "correct": 0, "exp": "المفتاح الثانوي (Secondary Key) يُستخدم للوصول إلى سجلات تشترك في قيمة معينة، وقد يتكرر."}, {"std": 6, "stem": "اللغة المستخدمة مع نموذج البيانات العلائقية للوصول إلى البيانات واسترجاعها هي:", "opts": ["<span class=\"optxt\">لغة وصف البيانات (DDL)<\/span>", "<span class=\"optxt\">لغة تعريف الأشكال<\/span>", "<span class=\"optxt\">لغة التعامل مع البيانات (DML)<\/span>", "<span class=\"optxt\">لغة الاستفسار الهيكلية (SQL)<\/span>"], "correct": 3, "exp": "لغة الاستفسار الهيكلية SQL هي لغة التعامل مع نموذج البيانات العلائقية والوصول إليها."}, {"std": 7, "stem": "الفرق بين \"التنصت\" و\"التجسس\" هو:", "opts": ["<span class=\"optxt\">التنصت على حزم البيانات والتجسس معرفة محتويات النظام<\/span>", "<span class=\"optxt\">التنصت معرفة محتويات النظام والتجسس على حزم البيانات<\/span>", "<span class=\"optxt\">التنصت والتجسس كلاهما على حزم البيانات<\/span>", "<span class=\"optxt\">التنصت والتجسس كلاهما لمعرفة محتويات النظام<\/span>"], "correct": 0, "exp": "الإجابة: التنصت اعتراض على حزم البيانات أثناء انتقالها عبر الشبكة (استراق سمع تقني للاتصال نفسه)، بينما التجسس أوسع: مراقبة وجمع معلومات عن محتويات النظام ونشاط المستخدم بمرور الوقت (كسجل التصفح وضغطات المفاتيح والبيانات الشخصية). الخيارات الأخرى إما تعكس التعريفين أو تساويهما، وهو ما يخالف الفرق الجوهري بينهما."}, {"std": 7, "stem": "يساعد على حماية المعلومات من الوصول إليها وقراءتها:", "opts": ["<span class=\"optxt\">الشبكة الخاصة الافتراضية VPN<\/span>", "<span class=\"optxt\">التجزئة<\/span>", "<span class=\"optxt\">التشفير<\/span>", "<span class=\"optxt\">التروجان<\/span>"], "correct": 2, "exp": "الإجابة: التشفير. يحوّل المعلومات إلى صيغة غير قابلة للقراءة دون امتلاك مفتاح فك التشفير، وهذا بالضبط ما يمنع \"الوصول والقراءة\" غير المصرح بهما. أما التجزئة (Hash) فتستخدم للتحقق من سلامة البيانات لا لإخفاء محتواها، وVPN يؤمّن قناة الاتصال لا محتوى الملف ذاته، والتروجان برمجية ضارة لا أداة حماية."}, {"std": 7, "stem": "يسمى التشفير الذي يستخدم مفتاحين؛ واحدًا للتشفير، والآخر لفك التشفير:", "opts": ["<span class=\"optxt\">غير متماثل<\/span>", "<span class=\"optxt\">متماثل<\/span>", "<span class=\"optxt\">متزامن<\/span>", "<span class=\"optxt\">غير متزامن<\/span>"], "correct": 0, "exp": "الإجابة: غير متماثل (Asymmetric). التعريف الدقيق لنظام التشفير غير المتماثل: استخدام مفتاحين مختلفين — واحد للتشفير وآخر لفك التشفير — بعكس التشفير المتماثل الذي يستخدم مفتاحًا واحدًا للعمليتين معًا. أما \"متزامن/غير متزامن\" فمصطلحان يخصان توقيت الاتصال لا عدد المفاتيح المستخدمة."}, {"std": 8, "stem": "هو من البرامج التي تقوم بإدارة جهاز الحاسب وتتحكم في كافة البرامج والتطبيقات:", "opts": ["<span class=\"optxt\">نظام التشغيل<\/span>", "<span class=\"optxt\">البرمجيات والمكونات المادية<\/span>", "<span class=\"optxt\">البرامج<\/span>", "<span class=\"optxt\">برنامج الأكسل<\/span>"], "correct": 0, "exp": "هذا هو التعريف المباشر لنظام التشغيل: البرنامج المسؤول عن إدارة الجهاز والتحكم في كل البرامج والتطبيقات."}, {"std": 8, "stem": "نظام التشغيل الذي يعمل على معظم الأجهزة الذكية التي تنتجها الشركات المصنعة هو:", "opts": ["<span class=\"optxt\">Windows phone<\/span>", "<span class=\"optxt\">Android<\/span>", "<span class=\"optxt\">IOS<\/span>", "<span class=\"optxt\">لا شيء مما سبق<\/span>"], "correct": 1, "exp": "أندرويد يعمل على أجهزة عشرات الشركات المصنّعة (سامسونج، شاومي، هواوي...)، بخلاف iOS وWindows Phone المقتصرين على أجهزة محددة."}, {"std": 8, "stem": "لإنشاء دليل جديد باسم BOOKS في نظام DOS فإننا نكتب الأمر:", "opts": ["<span class=\"optxt\">BOOKS MD<\/span>", "<span class=\"optxt\">CD BOOKS<\/span>", "<span class=\"optxt\">MD BOOKS (make directory)<\/span>", "<span class=\"optxt\">BOOKS CD<\/span>"], "correct": 2, "exp": "صياغة أمر إنشاء المجلد في DOS تكون: الأمر أولًا ثم الاسم، أي MD BOOKS، وMD اختصار Make Directory."}, {"std": 8, "stem": "أي من نظم التشغيل التالية لا يعتبر ذو واجهة رسومية؟", "opts": ["<span class=\"optxt\">WINDOWS<\/span>", "<span class=\"optxt\">DOS<\/span>", "<span class=\"optxt\">UNIX<\/span>", "<span class=\"optxt\">LINUX<\/span>"], "correct": 1, "exp": "دوس (DOS) يعتمد كليًا على الواجهة النصية (CLI) ولا يملك واجهة رسومية أصيلة، بخلاف ويندوز ويونكس ولينكس التي تدعم جميعها واجهات رسومية (GUI)."}, {"std": 8, "stem": "في نظام يونكس نستخدم الأمر SUDO لـ:", "opts": ["<span class=\"optxt\">نقل ملفات<\/span>", "<span class=\"optxt\">إعطاء صلاحيات<\/span>", "<span class=\"optxt\">إنشاء ملفات<\/span>", "<span class=\"optxt\">حذف ملفات<\/span>"], "correct": 1, "exp": "sudo تمنح المستخدم تنفيذ أوامر بصلاحيات المستخدم الجذر (root) مؤقتًا."}, {"std": 8, "stem": "نظام تشغيل مفتوح المصدر:", "opts": ["<span class=\"optxt\">Windows Phone<\/span>", "<span class=\"optxt\">Linux<\/span>", "<span class=\"optxt\">Windows<\/span>", "<span class=\"optxt\">Mac os<\/span>"], "correct": 1, "exp": "لينكس هو النظام مفتوح المصدر من بين الخيارات؛ ويندوز وماك أو إس وويندوز فون جميعها مغلقة المصدر."}, {"std": 10, "stem": "تأثير استخدام الحاسب السلبي من الناحية النفسية:", "opts": ["<span>ألم الرقبة<\/span>", "<span>الإدمان<\/span>", "<span>إجهاد العين<\/span>", "<span>شلل الأعصاب<\/span>"], "correct": 1, "exp": "<p><span class=\"h\">الإجابة (ب): <span>الإدمان<\/span><\/span><\/p><p>الإدمان أثر نفسي، أما الآثار الأخرى فجسدية.<\/p><p class=\"x\"><b>استبعاد البقية:<\/b> ألم الرقبة وإجهاد العين وشلل الأعصاب أضرار صحية جسدية.<\/p><p class=\"r\"><b>القاعدة:<\/b> فرّق بين الأضرار: الإدمان والعزلة نفسية، والعين والرقبة جسدية.<\/p>"}, {"std": 10, "stem": "........ يتميز بأن له شعبية ومطلوب في سوق العمل؛ لأنه يهتم بالدرجة الأولى بدراسة برمجيات الحاسب", "opts": ["<span>نظم المعلومات<\/span>", "<span>هندسة الحاسب<\/span>", "<span>علوم الحاسب<\/span>", "<span>تقنية المعلومات<\/span>"], "correct": 2, "exp": "<p><span class=\"h\">الإجابة (ج): <span>علوم الحاسب<\/span><\/span><\/p><p>علوم الحاسب تهتم بالدرجة الأولى بالبرمجيات والخوارزميات.<\/p><p class=\"x\"><b>استبعاد البقية:<\/b> هندسة الحاسب للعتاد، ونظم المعلومات للإدارة، وتقنية المعلومات للتشغيل والدعم.<\/p><p class=\"r\"><b>القاعدة:<\/b> البرمجيات لعلوم الحاسب، والعتاد لهندسة الحاسب.<\/p>"}, {"std": 10, "stem": "أحد بنود رخص المشاع الإبداعي، وتعني:\n<div class=\"qicon\"><svg aria-label=\"ND\" class=\"cci\" height=\"64\" viewbox=\"0 0 40 40\" width=\"64\"><circle class=\"ib\" cx=\"20\" cy=\"20\" r=\"17\"><\/circle><rect class=\"if\" height=\"4\" width=\"18\" x=\"11\" y=\"14\"><\/rect><rect class=\"if\" height=\"4\" width=\"18\" x=\"11\" y=\"22\"><\/rect><\/svg><\/div>", "opts": ["<span>عدم استخدام المصنف لأغراض ربحية<\/span>", "<span>استخدام المصنف كما هو بلا تعديل أو تغيير<\/span>", "<span>عند مشاركة المصنف يحتفظ بشروط الترخيص ذاتها<\/span>", "<span>ذكر اسم صاحب المصنف وعنوان المصنف وتفاصيل عامة<\/span>"], "correct": 1, "exp": "<p><span class=\"h\">الإجابة (ب): <span>استخدام المصنف كما هو بلا تعديل أو تغيير<\/span><\/span><\/p><p>رمز علامة التساوي يعني «بلا اشتقاق» (No Derivatives - منع التعديل)، أي استخدام المصنف كما هو بلا تعديل.<\/p><p class=\"x\"><b>استبعاد البقية:<\/b> رمز الدولار المشطوب لعدم الربح، والسهم الدائري للمشاركة بالمثل، ورمز الشخص لنسبة العمل لصاحبه.<\/p><p class=\"r\"><b>القاعدة:<\/b> رموز المشاع: الشخص نسبة، والدولار المشطوب بلا ربح، ويساوي بلا تعديل، والسهم الدائري بنفس الشروط.<\/p>"}, {"std": 10, "stem": "من عناصر المواطنة الرقمية الأمن الرقمي، ويعني:", "opts": ["<span>إجراءات ضمان الوقاية والحماية الإلكترونية<\/span>", "<span>المشاركة الإلكترونية الكاملة في المجتمع<\/span>", "<span>التبادل الإلكتروني للمعلومات<\/span>", "<span>المعايير الرقمية للسلوك والإجراءات<\/span>"], "correct": 0, "exp": "<p><span class=\"h\">الإجابة (أ): <span>إجراءات ضمان الوقاية والحماية الإلكترونية<\/span><\/span><\/p><p>الأمن الرقمي (Digital Security - الحماية الرقمية) يعني إجراءات ضمان الوقاية والحماية الإلكترونية.<\/p><p class=\"x\"><b>استبعاد البقية:<\/b> المشاركة للوصول الرقمي، والتبادل للاتصالات الرقمية، والمعايير للياقة الرقمية.<\/p><p class=\"r\"><b>القاعدة:<\/b> الأمن وقاية وحماية.<\/p>"}, {"std": 11, "stem": "التعلم بمساعدة الكمبيوتر:", "opts": ["<span class=\"optxt\">CBL<\/span>", "<span class=\"optxt\">CAI<\/span>", "<span class=\"optxt\">CBI<\/span>", "<span class=\"optxt\">CML<\/span>"], "correct": 1, "exp": "الملزمة تُعرّف \"التعلم بمساعدة الكمبيوتر\" بأنه CAI تحديدًا، حيث الكمبيوتر يكمّل دور المعلم لا يستبدله. تصنيفات CBI وCML وCBL الدقيقة قد تختلف قليلًا بين المراجع، لكن مطابقة نص السؤال لعنوان تعريف CAI في الملزمة حرفيًا يجعله الإجابة الأدق هنا."}, {"std": 11, "stem": "أحد التطبيقات المستخدمة في التصحيح الآلي المستعمل:", "opts": ["<span class=\"optxt\">Stage<\/span>", "<span class=\"optxt\">Or Code<\/span>", "<span class=\"optxt\">Edmodo<\/span>", "<span class=\"optxt\">Zip Grade<\/span>"], "correct": 3, "exp": "Zip Grade تطبيق مخصص لمسح وتصحيح الاختبارات الورقية آليًا بكاميرا الجوال. أما Edmodo فمنصة تواصل وإدارة فصل لا تصحيح آلي، وStage وOr Code ليسا أدوات تصحيح معروفة."}, {"std": 11, "stem": "أداة لعمل دروس تفاعلية:", "opts": ["<span class=\"optxt\">MOVIEMAKER<\/span>", "<span class=\"optxt\">SNAGIT<\/span>", "<span class=\"optxt\">STORYLINE<\/span>", "<span class=\"optxt\">CAMTASIA<\/span>"], "correct": 2, "exp": "Storyline أداة تأليف احترافية لبناء دروس ومحتوى تفاعلي حقيقي. أما MovieMaker فتحرير فيديو بسيط، وSnagit التقاط شاشة، وCamtasia تسجيل شاشة — ولا واحدة منها أداة تأليف تفاعلي."}, {"std": 11, "stem": "أحد معايير تطوير المحتوى ويمثل واجهه الربط بين نظام إدارة التعلم والمحتوى هو:", "opts": ["<span class=\"optxt\">MIS<\/span>", "<span class=\"optxt\">LMS<\/span>", "<span class=\"optxt\">SCORM<\/span>", "<span class=\"optxt\">CMS<\/span>"], "correct": 2, "exp": "سكورم معيار تقني يضمن أن المحتوى يتحدث بنفس اللغة مع أي نظام إدارة تعلم. أما LMS وCMS فأنظمة كاملة لا معايير ربط، وMIS نظام معلومات إداري عام لا علاقة له بربط المحتوى التعليمي."}, {"std": 11, "stem": "من مزايا التعليم الإلكتروني:", "opts": ["<span class=\"optxt\">عدم الاعتماد على الحضور الفعلي<\/span>", "<span class=\"optxt\">تجاوز قيود المكان والزمان في العملية التعليمية<\/span>", "<span class=\"optxt\">سهولة الوصول الى المعلم إلكترونيًا حتى خارج أوقات العمل الرسمية<\/span>", "<span class=\"optxt\">جميع ما سبق<\/span>"], "correct": 3, "exp": "عدم الاعتماد على الحضور الفعلي، وتجاوز قيود المكان والزمان، وسهولة الوصول للمعلم إلكترونيًا — الثلاثة مزايا حقيقية وموثّقة للتعليم الإلكتروني، ولذلك لا يوجد استبعاد منطقي لأي منها."}, {"std": 12, "stem": "..............هي تصور عقلي لموضوع أو فكرة تكون متمركزة في الوسط يتم فيه ربط الموضوعات أو الأفكار الفرعية باستخدام الخطوط والرموز والأشكال والصور لإعادة تنظيم المعرفة بطريقة إبداعية", "opts": ["<span class=\"optxt\">الخرائط المعرفية COGNITIVE MAPS<\/span>", "<span class=\"optxt\">الخرائط التفصيلية CADASTRAL MAPS<\/span>", "<span class=\"optxt\">الخرائط الذهنية MENTAL MAP<\/span>", "<span class=\"optxt\">الخرائط المفاهيمية CONCEPT MAPS<\/span>"], "correct": 2, "exp": "الإجابة: الخرائط الذهنية (Mind Map) — تبدأ من فكرة رئيسية في المنتصف (متمركزة في الوسط كما يقول السؤال حرفيًا)، وتتفرع منها أفكار فرعية بخطوط وألوان وصور. أما الخرائط المفاهيمية فتبدأ من مفهوم عام في الأعلى بترتيب هرمي لا من مركز، والخرائط المعرفية والتفصيلية مصطلحات من سياقات مختلفة (جغرافية/مساحية) لا علاقة مباشرة لها بهذا التعريف."}, {"std": 12, "stem": "نشاط قائم على الاستقصاء، يتيح للطالب استخدام المصادر والأدوات القائمة على شبكة الإنترنت، لجعل التعلم حقيقي وذا معنى هو:", "opts": ["<span class=\"optxt\">الرحلات المعرفية<\/span>", "<span class=\"optxt\">الصف المقلوب<\/span>", "<span class=\"optxt\">العصف الذهني<\/span>", "<span class=\"optxt\">حل المشكلات<\/span>"], "correct": 0, "exp": "الإجابة: الرحلات المعرفية (WebQuest) — نشاط استقصاء موجّه يعتمد على مصادر وأدوات الإنترنت تحديدًا، وهذا تعريفها الدقيق. أما الصف المقلوب فيخص توقيت مشاهدة المحتوى (قبل/بعد الحصة) لا الاستقصاء عبر الإنترنت، والعصف الذهني توليد أفكار جماعي، وحل المشكلات أعم من الاعتماد الحصري على مصادر الإنترنت."}, {"std": 12, "stem": "عند تطبيق استراتيجية حل المشكلات في درس عن طريقة توصيل الطابعة بالحاسب، أيّ العبارات التالية لا تُعد هدفًا مناسبًا لهذه الاستراتيجية؟", "opts": ["<span class=\"optxt\">قدرة الطالب على إيجاد الوسيلة الصحيحة لتوصيل الطابعة<\/span>", "<span class=\"optxt\">اكتساب الطالب مهارة توصيل الطابعة<\/span>", "<span class=\"optxt\">أن يجعل المعلم جميع الصف قادرًا على رؤية كيفية توصيل الطابعة<\/span>", "<span class=\"optxt\">أن الطلاب يكتسبون التفكير الناقد<\/span>"], "correct": 2, "exp": "الإجابة: أن يجعل المعلم جميع الصف قادرًا على رؤية كيفية توصيل الطابعة — هذا هدف يخص عرض/تجهيز الحصة (رؤية بصرية جماعية)، لا هدف تعلّمي فردي ناتج عن ممارسة الطالب نفسه لحل المشكلة. أما باقي الخيارات (إيجاد الحل، اكتساب المهارة، التفكير الناقد) فكلها نواتج تعلّم حقيقية متوقعة من استراتيجية حل المشكلات تحديدًا."}, {"std": 12, "stem": "يقصد بالفجوة الرقمية:", "opts": ["<span class=\"optxt\">عدم حصول جميع الطلاب على فرص متساوية للوصول للتقنية<\/span>", "<span class=\"optxt\">عدم دمج التقنية في المناهج الدراسية<\/span>", "<span class=\"optxt\">عدم تغطية الدراسات والأبحاث لمواضيع التقنية<\/span>", "<span class=\"optxt\">عدم فهم معلمي التقنية لمصطلحات التقنية<\/span>"], "correct": 0, "exp": "الإجابة: عدم حصول جميع الطلاب على فرص متساوية للوصول للتقنية — هذا هو التعريف المعتمد عالميًا لمصطلح 'الفجوة الرقمية' (Digital Divide): التفاوت في إمكانية الوصول للتقنية بين الأفراد أو الفئات. أما باقي الخيارات فتصف قصورًا مختلفًا تمامًا (دمج المنهج، تغطية الأبحاث، فهم المصطلحات) لا علاقة له بمفهوم 'الفجوة' من حيث الوصول والتوفر."}, {"std": 13, "stem": "من أهداف تدريس لغات البرمجة في المرحلة الثانوية تعلم لغة:", "opts": ["<span class=\"optxt\">JAVA<\/span>", "<span class=\"optxt\">HTML<\/span>", "<span class=\"optxt\">GO<\/span>", "<span class=\"optxt\">PASCAL<\/span>"], "correct": 1, "exp": "الإجابة: HTML. هي اللغة الوحيدة بين الخيارات المقررة في المرحلة الثانوية، إذ يحوي المنهج وحدة «البرمجة باستخدام HTML» في أول ثانوي و«البرمجة المتقدمة باستخدام HTML» في ثاني ثانوي. أما Java وGO وPascal فليست ضمن لغات المقرر. (تنبيه علمي: HTML لغة ترميز لا لغة برمجة بالمعنى الدقيق، لكن المنهج يسميها برمجة.)"}, {"std": 13, "stem": "يُستخدم هذا الوسم في html (Img) لإدراج:", "opts": ["<span class=\"optxt\">ارتباط تشعبي<\/span>", "<span class=\"optxt\">صورة<\/span>", "<span class=\"optxt\">فيديو<\/span>", "<span class=\"optxt\">قائمة غير مرتبة<\/span>"], "correct": 1, "exp": "الإجابة: صورة. الوسم img (اختصار Image) يُدرج صورة في الصفحة. أما الارتباط التشعبي فيستخدم له الوسم a، والفيديو الوسم video، والقائمة غير المرتبة الوسم ul."}, {"std": 13, "stem": "تدرس وحدة الوسائط المتعددة في المرحلة:", "opts": ["<span class=\"optxt\">الجامعية<\/span>", "<span class=\"optxt\">المتوسطة<\/span>", "<span class=\"optxt\">الثانوية<\/span>", "<span class=\"optxt\">الابتدائية<\/span>"], "correct": 3, "exp": "الإجابة: الابتدائية. وحدة «الوسائط المتعددة» وحدة مستقلة في الصف الخامس الابتدائي (الفصل الأول)، وتسبقها وحدة «استخدام الوسائط المتعددة» في الرابع الابتدائي. أما المتوسطة فتظهر الوسائط فيها كدرس داخل وحدة إنتاج مقطع فيديو لا كوحدة مستقلة بهذا الاسم، والثانوية والجامعية لا تحوي وحدة بهذا العنوان."}, {"std": 13, "stem": "فلسفة جون ديوي تعتمد على الجانب:", "opts": ["<span class=\"optxt\">النشاط<\/span>", "<span class=\"optxt\">الاتجاهات والميول<\/span>", "<span class=\"optxt\">العلمي<\/span>", "<span class=\"optxt\">المعرفي<\/span>"], "correct": 0, "exp": "الإجابة: النشاط. فلسفة جون ديوي (البراجماتية) قائمة على «التعلم بالعمل» والخبرة، فمحورها نشاط المتعلم؛ إذ يرى أن الطفل كائن نشط وإيجابي، وأن التعلم لا يحدث بالتلقين السلبي بل بالمرور بالخبرات والمشاركة في الأنشطة العملية والتفاعل مع البيئة لحل ما يواجهه من مشكلات. الاتجاهات والميول عنصر مهم لكنه يأتي تابعًا للنشاط، أما الجانبان العلمي والمعرفي فيمثلان مدارس تركّز على المحتوى الأكاديمي."}, {"std": 14, "stem": "رفع مستوى الوعي بالأمن السيبراني وذلك من خلال رفع الوعي والمعرفة بالأمن السيبراني لتجنب المخاطر السيبرانية وتقليل آثارها عن طريق إصدار التنبيهات بآخر وأخطر الثغرات وإطلاق حملات وبرامج توعوية", "opts": ["<span class=\"optxt\">مركز التميز للأمن السيبراني<\/span>", "<span class=\"optxt\">المركز الوطني لأمن المعلومات<\/span>", "<span class=\"optxt\">مركز المعلومات الوطني<\/span>", "<span class=\"optxt\">المركز الوطني الإرشادي للأمن السيبراني<\/span>"], "correct": 3, "exp": "الإجابة: المركز الوطني الإرشادي للأمن السيبراني. هو الجهة الوطنية (Saudi CERT) التي تصدر تنبيهات الثغرات وتطلق حملات التوعية. أما مركز التميز فجهة بحثية، ومركز المعلومات الوطني جهة بيانات."}, {"std": 14, "stem": "أي مما يلي ليس من نماذج التدريس الفعال:", "opts": ["<span class=\"optxt\">المحاضرة<\/span>", "<span class=\"optxt\">الرحلات العلمية والزيارات<\/span>", "<span class=\"optxt\">المشاريع<\/span>", "<span class=\"optxt\">حل المشكلات<\/span>"], "correct": 0, "exp": "الإجابة: المحاضرة. أساليب التدريس الفعال في الملزمة: المشاريع، عروض التجارب العملية، الطرق الاستكشافية، الطريقة الحوارية، التعلم التعاوني، الرحلات العلمية، حل المشكلات، إعداد البحوث. أما المحاضرة فطريقة تقليدية تلقينية."}, {"std": 14, "stem": "عند قيام المعلم بإعداد خطة لدرسه، ما هو أول سؤال ينبغي أن يطرحه على نفسه لضمان فعالية الخطة التعليمية؟", "opts": ["<span class=\"optxt\">هل الطالب يتعلم<\/span>", "<span class=\"optxt\">لماذا يتعلم الطالب<\/span>", "<span class=\"optxt\">كيف يتعلم الطالب<\/span>", "<span class=\"optxt\">ماذا يتعلم الطالب<\/span>"], "correct": 3, "exp": "الإجابة: ماذا يتعلم الطالب. أول خطوة في التخطيط تحديد المحتوى ونواتج التعلم المطلوبة (ماذا)، وعليها يُبنى اختيار الأسلوب (كيف) ثم التقويم (هل). وهذا يتسق مع التصميم العكسي الذي يبدأ بتحديد النتائج المرجوّة."}, {"std": 15, "stem": "فهم المسألة وتحديد عناصرها من خطوات:", "opts": ["<span class=\"optxt\">كتابة الخوارزم<\/span>", "<span class=\"optxt\">القدرة على التفكير<\/span>", "<span class=\"optxt\">كتابة البرنامج وتنفيذه<\/span>", "<span class=\"optxt\">صياغة حل المسألة<\/span>"], "correct": 3, "exp": "الإجابة: صياغة حل المسألة. أول خطواتها فهم المسألة وتحديد عناصرها (المدخلات والمعالجة والمخرجات)، ثم تصميم الخوارزمية ومخطط الانسياب. أما كتابة البرنامج وتنفيذه فمرحلة لاحقة."}, {"std": 15, "stem": "مخرجات البرنامج التالي:\n<pre class=\"code\" dir=\"ltr\">X = 7\nY = 3\nX = Y\nY = X\nZ = X + Y\nPrint (Z)<\/pre>", "opts": ["<span class=\"optxt\">العدد الثاني Y مضافًا له 3<\/span>", "<span class=\"optxt\">مجموع العددين X,Y<\/span>", "<span class=\"optxt\">العدد الأول X مضافًا له 3<\/span>", "<span class=\"optxt\">مجموع العددين الأول والثاني Y مضافًا لهما 3<\/span>"], "correct": 1, "exp": "الإجابة: مجموع العددين X,Y. بعد التنفيذ يصبح X=3 (من X=Y) ثم Y=X=3، فيكون Z=X+Y=3+3=6، أي مجموع X وY بقيمتيهما عند الجمع. وتنبيه: الخيارات الأخرى تصف الناتج بقيمة أصلية أو مضاف ثابت، وليست وصفًا لعملية Z=X+Y."}, {"std": 15, "stem": "مخرجات البرنامج التالي:\n<pre class=\"code\" dir=\"ltr\">public class Main {\n  public static void main(String[] args) {\n    int a = 5;\n    int b = a--;\n    System.out.println(++a);\n    System.out.println(++b);\n  }\n}<\/pre>", "opts": ["<span class=\"optxt\"><bdi dir=\"ltr\">A = 4    B = 4<\/bdi><\/span>", "<span class=\"optxt\"><bdi dir=\"ltr\">A = 4    B = 5<\/bdi><\/span>", "<span class=\"optxt\"><bdi dir=\"ltr\">A = 5    B = 4<\/bdi><\/span>", "<span class=\"optxt\"><bdi dir=\"ltr\">A = 5    B = 6<\/bdi><\/span>"], "correct": 3, "exp": "الإجابة: A = 5 ، B = 6. يُخزَّن 5 في a، ثم b=a-- فتأخذ b القيمة 5 (قبل النقص) وتصبح a=4. بعدها ++a تجعل a=5 وتُطبع، و++b تجعل b=6 وتُطبع. فالناتج 5 ثم 6."}, {"std": 16, "stem": "بعد تطبيق المعادلة التالية، فإن الناتج يساوي:\n<div class=\"tbl\"><table dir=\"rtl\"><tr><th><\/th><th>A<br/>الاسم<\/th><th>B<br/>درجة الاختبار الأول<\/th><th>C<br/>درجة الاختبار الثاني<\/th><th>D<br/>المجموع<\/th><\/tr><tr><td>2<\/td><td>محمد<\/td><td>15<\/td><td>11<\/td><td>26<\/td><\/tr><tr><td>3<\/td><td>خالد<\/td><td>13<\/td><td>11<\/td><td>24<\/td><\/tr><tr><td>4<\/td><td>طلال<\/td><td>15<\/td><td>13<\/td><td>28<\/td><\/tr><tr><td>5<\/td><td>راكان<\/td><td>20<\/td><td>8<\/td><td>28<\/td><\/tr><tr><td>6<\/td><td>رامي<\/td><td>8<\/td><td>18<\/td><td>26<\/td><\/tr><\/table><\/div>\n<pre class=\"code\" dir=\"ltr\">=MAX(B2:C6)<\/pre>", "opts": ["<span class=\"optxt\">18<\/span>", "<span class=\"optxt\">12<\/span>", "<span class=\"optxt\">20<\/span>", "<span class=\"optxt\">14<\/span>"], "correct": 2, "exp": "الإجابة: 20. الدالة MAX ترجع أكبر قيمة في النطاق، والنطاق B2:C6 يضم درجتي الاختبارين الأول والثاني للطلاب الخمسة، وأكبر قيمة فيه 20 (درجة راكان في الاختبار الأول). أما 18 فأكبر درجة في الاختبار الثاني فقط."}, {"std": 16, "stem": "أول عملية سوف يتم تنفيذها في 3/2 (5+2) هي:\n<pre class=\"code\" dir=\"ltr\">3/2 (5+2)<\/pre>", "opts": ["<span class=\"optxt\">الطرح<\/span>", "<span class=\"optxt\">الضرب<\/span>", "<span class=\"optxt\">الجمع<\/span>", "<span class=\"optxt\">القسمة<\/span>"], "correct": 2, "exp": "الإجابة: الجمع. العمليات داخل الأقواس لها الأولوية الأولى، فيُنفَّذ (5+2) قبل القسمة أو الضرب."}, {"std": 16, "stem": "دالة في برنامج (Excel) تستخدم لحساب عدد الحقول الفارغة في نطاق محدد داخل الجدول:", "opts": ["<span class=\"optxt\">دالة COUNTBLANK<\/span>", "<span class=\"optxt\">الدالة VLOOKUP<\/span>", "<span class=\"optxt\">الدالة INDEX<\/span>", "<span class=\"optxt\">الدالة LOOKUP<\/span>"], "correct": 0, "exp": "الإجابة: COUNTBLANK. تعدّ الخلايا الفارغة في نطاق محدد. أما VLOOKUP وLOOKUP وINDEX فدوال بحث وإرجاع قيم."}, {"std": 4, "stem": "تُستخدم أداة Terminator في الشبكات من أجل:", "opts": ["<span class=\"optxt\">استقبال البيانات<\/span>", "<span class=\"optxt\">إرسال البيانات<\/span>", "<span class=\"optxt\">تقوية الإشارة<\/span>", "<span class=\"optxt\">منع ارتداد الإشارة<\/span>"], "correct": 3, "exp": "الـ Terminator يوضع في نهاية كابل شبكة Bus لمنع ارتداد الإشارة."}, {"std": 4, "stem": "الطبقة التي تُحدد فيها المواصفات الميكانيكية والكهربائية هي:", "opts": ["<span class=\"optxt\" dir=\"ltr\">Physical Layer<\/span>", "<span class=\"optxt\" dir=\"ltr\">Application Layer<\/span>", "<span class=\"optxt\" dir=\"ltr\">Network Layer<\/span>", "<span class=\"optxt\" dir=\"ltr\">Data Link<\/span>"], "correct": 0, "exp": "الطبقة الفيزيائية (Physical Layer) تحدد المواصفات الميكانيكية والكهربائية."}, {"std": 4, "stem": "الفرق بين الإنترانت و الإنترنت هو أن:", "opts": ["<span class=\"optxt\">الإنترانت محلية (داخلية) والإنترنت عالمية (داخلية)<\/span>", "<span class=\"optxt\">الإنترانت محلية (خارجية) والإنترنت عالمية (خارجية)<\/span>", "<span class=\"optxt\">الإنترانت محلية (داخلية) والإنترنت عالمية (خارجية)<\/span>", "<span class=\"optxt\">الإنترانت محلية (خارجية) والإنترنت عالمية (داخلية)<\/span>"], "correct": 2, "exp": "الإنترانت شبكة داخلية خاصة بمؤسسة، والإنترنت شبكة عالمية خارجية. تنبيه: الإنترانت شبكة، وتختلف عن الإيثرنت الذي هو تقنية توصيل في الطبقة الفيزيائية وربط البيانات."}, {"std": 4, "stem": "التقنية التي تعمل على حماية سرية المعلومات أثناء نقلها هي:", "opts": ["<span class=\"optxt\">الشبكة الخاصة الافتراضية VPN<\/span>", "<span class=\"optxt\">التروجان Trojans<\/span>", "<span class=\"optxt\">التجزئة<\/span>", "<span class=\"optxt\">التشفير<\/span>"], "correct": 0, "exp": "الشبكة الخاصة الافتراضية (VPN) تنشئ نفقًا مشفّرًا يحمي المعلومات أثناء نقلها."}, {"std": 4, "stem": "شبكة يوجد بها مستودع مركزي ونظام حماية مركزي، ويتم الدخول للملفات والكمبيوترات المتصلة بالشبكة من خلال تصريح معين هي:", "opts": ["<span class=\"optxt\">شبكة العميل/الخادم<\/span>", "<span class=\"optxt\">شبكة الإثرنت<\/span>", "<span class=\"optxt\">شبكة الند للند<\/span>", "<span class=\"optxt\">الشبكة الشخصية (PAN)<\/span>"], "correct": 0, "exp": "وجود مستودع وحماية مركزيين وتصاريح دخول يدل على شبكة العميل/الخادم (Client/Server)."}, {"std": 4, "stem": "شبكة WiMAX تم تطويرها من معهد IEEE بمواصفات رقم:", "opts": ["<span class=\"optxt\" dir=\"ltr\">802.13<\/span>", "<span class=\"optxt\" dir=\"ltr\">802.12<\/span>", "<span class=\"optxt\" dir=\"ltr\">802.11<\/span>", "<span class=\"optxt\" dir=\"ltr\">802.16<\/span>"], "correct": 3, "exp": "WiMAX طُوّرت تحت معيار IEEE 802.16."}, {"std": 9, "stem": "طالب يحب التجارة يريد حساب المنتجات والربح، من المفترض أن توجهه أنت كمعلم إلى:", "opts": ["<span class=\"optxt\">برامج الجداول الحسابية<\/span>", "<span class=\"optxt\">برامج العروض التقديمية<\/span>", "<span class=\"optxt\">برامج معالجة النصوص<\/span>", "<span class=\"optxt\">برامج معالجة الصور<\/span>"], "correct": 0, "exp": "الجداول الحسابية (مثل Excel) مخصصة للعمليات الحسابية وحساب الأرباح والمنتجات."}, {"std": 9, "stem": "SlideShare يستخدم لـ:", "opts": ["<span class=\"optxt\">معالجة النصوص<\/span>", "<span class=\"optxt\">معالجة الصور<\/span>", "<span class=\"optxt\">نشر العروض التقديمية<\/span>", "<span class=\"optxt\">العمليات الحسابية<\/span>"], "correct": 2, "exp": "SlideShare موقع لرفع ونشر ومشاركة العروض التقديمية."}, {"std": 9, "stem": "المصطلح (WORDPERFECT) يعني:", "opts": ["<span class=\"optxt\">برنامج تطبيقي لتحرير النص<\/span>", "<span class=\"optxt\">مدقق نحوي<\/span>", "<span class=\"optxt\">برنامج إنشاء خطوط<\/span>", "<span class=\"optxt\">مدقق إملائي<\/span>"], "correct": 0, "exp": "WordPerfect برنامج معالجة وتحرير نصوص (منافس قديم لـ Word)."}, {"std": 9, "stem": "أي العبارات التالية خاطئة؟", "opts": ["<span class=\"optxt\">يمكن عن طريق الأمر نسخ Copy والأمر لصق Paste نقل نص من مكانه إلى مكان آخر<\/span>", "<span class=\"optxt\">يمكن عن طريق الأمر قص Cut والأمر لصق Paste نقل نص ما من مكان إلى آخر<\/span>", "<span class=\"optxt\">يمكن عن طريق الأمر نسخ Copy والأمر لصق Paste الحصول على نسخة من نص ما مع بقاء النص المنسوخ في مكانه<\/span>", "<span class=\"optxt\">يمكن عن طريق الأمر قص Cut والأمر لصق Paste الحصول على نسخة من نص ما مع زوال النص المقصوص من مكانه<\/span>"], "correct": 0, "exp": "النسخ Copy لا يَنقل النص بل يُنشئ نسخة ويبقى الأصل في مكانه، لذا العبارة (أ) خاطئة."}, {"std": 9, "stem": "الحوسبة السحابية لمصرف تعد مثالًا للحوسبة السحابية:", "opts": ["<span class=\"optxt\">الهجينة<\/span>", "<span class=\"optxt\">المشتركة<\/span>", "<span class=\"optxt\">الخاصة<\/span>", "<span class=\"optxt\">العامة<\/span>"], "correct": 2, "exp": "المصرف يحتاج خصوصية وأمانًا عاليًا، فتكون حوسبته السحابية خاصة (Private)."}, {"std": 9, "stem": "البرنامج المستخدم لإرسال البريد الإلكتروني من الآتي هو:", "opts": ["<span class=\"optxt\" dir=\"ltr\">Outlook<\/span>", "<span class=\"optxt\" dir=\"ltr\">Animaker<\/span>", "<span class=\"optxt\" dir=\"ltr\">Prezi<\/span>", "<span class=\"optxt\" dir=\"ltr\">Captivate<\/span>"], "correct": 0, "exp": "Outlook برنامج إدارة وإرسال البريد الإلكتروني."}, {"std": 9, "stem": "الرمز ........ يعبر عن موقع عسكري:", "opts": ["<span class=\"optxt\" dir=\"ltr\">Gov<\/span>", "<span class=\"optxt\" dir=\"ltr\">Org<\/span>", "<span class=\"optxt\" dir=\"ltr\">Net<\/span>", "<span class=\"optxt\" dir=\"ltr\">Mil<\/span>"], "correct": 3, "exp": ".mil امتداد المواقع العسكرية | .gov حكومي | .org منظمات | .net شبكات."}, {"std": 9, "stem": "من متصفحات الإنترنت:", "opts": ["<span class=\"optxt\" dir=\"ltr\">CNN<\/span>", "<span class=\"optxt\" dir=\"ltr\">Modem<\/span>", "<span class=\"optxt\" dir=\"ltr\">Alavista.com<\/span>", "<span class=\"optxt\" dir=\"ltr\">Netscape<\/span>"], "correct": 3, "exp": "Netscape من المتصفّحات القديمة | CNN موقع أخبار | Modem جهاز | AltaVista محرك بحث."}, {"std": 9, "stem": "عندما يريد شخص أن يلخّص معلومات لمقالة نُشرت في مكان علمي حول موضوع معين فإنه يستخدم:", "opts": ["<span class=\"optxt\" dir=\"ltr\">Google Scholar<\/span>", "<span class=\"optxt\" dir=\"ltr\">Google News<\/span>", "<span class=\"optxt\" dir=\"ltr\">Google Classroom<\/span>", "<span class=\"optxt\" dir=\"ltr\">Google Sites<\/span>"], "correct": 0, "exp": "Google Scholar للوصول للمقالات والأبحاث العلمية وتلخيصها."}, {"std": 7, "stem": "أيّ مما يلي يُعدّ من بروتوكولات الأمان في الشبكات اللاسلكية (Wi-Fi)؟", "opts": ["TCP وUDP", "WAN وLAN", "SSL وTLS", "WPA2 وWEP"], "correct": 3, "exp": "<p><b>الإجابة (د): WPA2 وWEP<\/b> — بروتوكولات تأمين الشبكات اللاسلكية.<\/p><p><b>استبعاد البقية:<\/b> (أ) TCP وUDP: بروتوكولات نقل. • (ب) WAN وLAN: أنواع شبكات. • (ج) SSL وTLS: لتأمين الاتصال على الويب، مو بروتوكولات <bdi dir=\"ltr\">Wi-Fi<\/bdi>.<\/p>"}, {"std": 11, "stem": "أيّ مما يلي لا يُعدّ من استخدامات الطائرات بدون طيّار (Drones)؟", "opts": ["نقل البضائع", "اكتشاف كوكب مثل المريخ", "التصوير الفوتوغرافي", "البحث والإنقاذ"], "correct": 1, "exp": "<p><b>الإجابة (ب): اكتشاف كوكب مثل المريخ<\/b> — استكشاف الكواكب تقوم به المركبات الفضائية، وما هو من الاستخدامات المعتادة للدرون.<\/p><p><b>استبعاد البقية:<\/b> (أ) نقل البضائع: استخدام معتاد للدرون. • (ج) التصوير الفوتوغرافي: استخدام معتاد للدرون. • (د) البحث والإنقاذ: استخدام معتاد للدرون.<\/p>"}, {"std": 5, "stem": "في الشجرة الثنائية الكاملة (Full Binary Tree) التي تحتوي على ٢٠ عقدة (Nodes)، كم عدد الأضلاع (Edges) فيها؟", "opts": ["١٨", "١٩", "٢٠", "٢١"], "correct": 1, "exp": "<p><b>الإجابة (ب): ١٩<\/b> — عدد الأضلاع في أي شجرة = عدد العقد − <bdi dir=\"ltr\">1 = 19<\/bdi>.<\/p><p><b>استبعاد البقية:<\/b> (أ) ١٨: ناقص واحد. • (ج) ٢٠: لو صارت <bdi dir=\"ltr\">20<\/bdi> تتكون حلقة وما تصير شجرة. • (د) ٢١: مستحيل في الشجرة.<\/p>"}, {"std": 6, "stem": "ما نوع العلاقة بين جدول العملاء (Customers) وجدول الطلبات (Orders) في قاعدة البيانات؟", "opts": ["واحد إلى واحد One-to-One", "واحد إلى متعدد One-to-Many", "متعدد إلى متعدد Many-to-Many", "لا توجد علاقة"], "correct": 1, "exp": "<p><b>الإجابة (ب): واحد إلى متعدد One-to-Many<\/b> — عميل واحد له طلبات كثيرة، وكل طلب لعميل واحد.<\/p><p><b>استبعاد البقية:<\/b> (أ) واحد إلى واحد One-to-One: العميل له أكثر من طلب. • (ج) متعدد إلى متعدد Many-to-Many: الطلب ما يكون لأكثر من عميل. هذي بين الطلبات والمنتجات. • (د) لا توجد علاقة: كل طلب مرتبط بعميل.<\/p>"}, {"std": 12, "stem": "أثناء تنفيذ الطلاب مهمة برمجية، تابع المعلم أداءهم وقدم تغذية راجعة لتصحيح الأخطاء. ما نوع التقويم؟", "opts": ["معياري المرجع", "ختامي", "تكويني", "قبلي"], "correct": 2, "exp": "<p><b>الإجابة (ج): تكويني<\/b> — أثناء التعلم مع تغذية راجعة.<\/p><p><b>استبعاد البقية:<\/b> (أ) معياري المرجع: يقارن الطالب بزملائه. • (ب) ختامي: في النهاية. • (د) قبلي: قبل التعلم.<\/p>"}, {"std": 12, "stem": "فكّ المعلم ذاكرة RAM وركّبها أمام الطلاب، مع شرح الخطوات ليشاهدوا الأداء الصحيح. ما طريقة التدريس؟", "opts": ["البيان العملي أو العرض التوضيحي", "التعلم بالاكتشاف", "العصف الذهني", "المناظرة"], "correct": 0, "exp": "<p><b>الإجابة (أ): البيان العملي أو العرض التوضيحي<\/b> — المعلم يؤدي والطلاب يشاهدون.<\/p><p><b>استبعاد البقية:<\/b> (ب) التعلم بالاكتشاف: الطالب يكتشف بنفسه. • (ج) العصف الذهني: توليد أفكار. • (د) المناظرة: نقاش بين رأيين.<\/p>"}, {"std": 9, "stem": "ما التقنية التي تعتمد على إرسال طلبات غير متزامنة إلى الخادم، ثم تحديث جزء من صفحة الويب دون إعادة تحميلها كاملة؟", "opts": ["<bdi dir=\"ltr\">AJAX<\/bdi>", "<bdi dir=\"ltr\">FTP<\/bdi>", "<bdi dir=\"ltr\">SMTP<\/bdi>", "<bdi dir=\"ltr\">DNS<\/bdi>"], "correct": 0, "exp": "<p><b>الإجابة (أ): <bdi dir=\"ltr\">AJAX<\/bdi><\/b> — <bdi dir=\"ltr\">Asynchronous JavaScript and XML<\/bdi>.<\/p><p><b>استبعاد البقية:<\/b> (ب) <bdi dir=\"ltr\">FTP<\/bdi>: لنقل الملفات. • (ج) <bdi dir=\"ltr\">SMTP<\/bdi>: للبريد. • (د) <bdi dir=\"ltr\">DNS<\/bdi>: لترجمة أسماء النطاقات.<\/p>"}, {"std": 5, "stem": "ما السطر الذي يكمل دالة حساب المضروب للأعداد الصحيحة غير السالبة؟", "opts": ["<bdi dir=\"ltr\">return n - factorial(n - 1)<\/bdi>", "<bdi dir=\"ltr\">return n / factorial(n - 1)<\/bdi>", "<bdi dir=\"ltr\">return n * factorial(n - 1)<\/bdi>", "<bdi dir=\"ltr\">return n + factorial(n - 1)<\/bdi>"], "correct": 2, "exp": "<p><b>الإجابة (ج): <bdi dir=\"ltr\">return n * factorial(n - 1)<\/bdi><\/b> — <bdi dir=\"ltr\">n! = n × (n−1)!<\/bdi><\/p><p><b>استبعاد البقية:<\/b> (أ) <bdi dir=\"ltr\">return n - factorial(n - 1)<\/bdi>: طرح، مو ضرب. • (ب) <bdi dir=\"ltr\">return n / factorial(n - 1)<\/bdi>: قسمة، مو ضرب. • (د) <bdi dir=\"ltr\">return n + factorial(n - 1)<\/bdi>: جمع، مو ضرب.<\/p>"}, {"std": 9, "stem": "عند تحرير صورة تكون الأداة التي تتيح إزالة عنصر غير مرغوب فيه من الخلفية، هي أداة:", "opts": ["الممحاة السحرية", "تحديد المستطيل", "النص", "الفرشاة"], "correct": 0, "exp": "<p><b>الإجابة (أ): الممحاة السحرية<\/b> — تمسح المنطقة المتقاربة في اللون بضغطة.<\/p><p><b>استبعاد البقية:<\/b> (ب) تحديد المستطيل: تحدد ولا تحذف. • (ج) النص: لإضافة نص. • (د) الفرشاة: للرسم.<\/p>"}, {"std": 5, "stem": "ما اسم الإجراء الخاص بإدراج عنصر جديد في هيكل البيانات المكدس Stack؟", "opts": ["<bdi dir=\"ltr\">Pop<\/bdi>", "<bdi dir=\"ltr\">Create<\/bdi>", "<bdi dir=\"ltr\">New<\/bdi>", "<bdi dir=\"ltr\">Push<\/bdi>"], "correct": 3, "exp": "<p><b>الإجابة (د): <bdi dir=\"ltr\">Push<\/bdi><\/b> — يضيف عنصرًا جديدًا إلى أعلى المكدس.<\/p><p><b>استبعاد البقية:<\/b> (أ) <bdi dir=\"ltr\">Pop<\/bdi>: يحذف العنصر من أعلى المكدس. • (ب) <bdi dir=\"ltr\">Create<\/bdi>: ليس عملية من عمليات المكدس. • (ج) <bdi dir=\"ltr\">New<\/bdi>: ليس عملية من عمليات المكدس.<\/p>"}, {"std": 9, "stem": "برنامج تحرير الصوت الذي يدعم العمل على أنظمة التشغيل المختلفة هو:", "opts": ["<bdi dir=\"ltr\">PowerDirector<\/bdi>", "<bdi dir=\"ltr\">LightWorks<\/bdi>", "<bdi dir=\"ltr\">Audacity<\/bdi>", "<bdi dir=\"ltr\">GIMP<\/bdi>"], "correct": 2, "exp": "<p><b>الإجابة (ج): <bdi dir=\"ltr\">Audacity<\/bdi><\/b> — يسجل ويحرر الصوت، ويعمل على ويندوز وماك ولينكس.<\/p><p><b>استبعاد البقية:<\/b> (أ) <bdi dir=\"ltr\">PowerDirector<\/bdi>: لتحرير الفيديو. • (ب) <bdi dir=\"ltr\">LightWorks<\/bdi>: لتحرير الفيديو. • (د) <bdi dir=\"ltr\">GIMP<\/bdi>: لتحرير الصور.<\/p>"}, {"std": 8, "stem": "عندما يكون نظام التشغيل بطيئًا، من الممكن معرفة التطبيق الذي يستهلك أغلب موارد الجهاز من المعالج (CPU) أو الذاكرة (Memory) عن طريق:", "opts": ["مدير المهام Task Manager", "لوحة التحكم Control Panel", "مدير الأجهزة Device Manager", "إعدادات النظام System Settings"], "correct": 0, "exp": "<p><b>الإجابة (أ): مدير المهام Task Manager<\/b> — يعرض استهلاك كل تطبيق للمعالج والذاكرة.<\/p><p><b>استبعاد البقية:<\/b> (ب) لوحة التحكم Control Panel: للإعدادات العامة. • (ج) مدير الأجهزة Device Manager: لتعريفات العتاد. • (د) إعدادات النظام System Settings: للإعدادات العامة.<\/p>"}, {"std": 4, "stem": "الطبقة المسؤولة حسب نموذج OSI عن الربط بين طبقة الشبكة والطبقات العليا الداعمة للتطبيقات هي طبقة:", "opts": ["النقل Transport Layer", "الفيزيائية Physical Layer", "التطبيقات Application Layer", "ربط البيانات Data Link Layer"], "correct": 0, "exp": "<p><b>الإجابة (أ): النقل Transport Layer<\/b> — تقع بين طبقة الشبكة والطبقات العليا.<\/p><p><b>استبعاد البقية:<\/b> (ب) الفيزيائية Physical Layer: أدنى طبقة. • (ج) التطبيقات Application Layer: أعلى طبقة. • (د) ربط البيانات Data Link Layer: تحت طبقة الشبكة.<\/p>"}];
+/* =================================== */
+
+var KEY = "alsuwat_diag_" + CONFIG.version;
+var S = null, tick = null, revFilter = "wrong", pendingYes = null;
+function ask(title, text, yes, cb){ $("mTitle").textContent=title; $("mText").textContent=text; $("mYes").textContent=yes; $("mNo").textContent="إلغاء"; pendingYes=cb; $("modal").classList.remove("hidden"); }
+var LETTERS = ["أ","ب","ج","د","هـ"];
+
+function $(id){ return document.getElementById(id); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function load(){ try{ var t = localStorage.getItem(KEY); return t ? JSON.parse(t) : null; }catch(e){ return null; } }
+function clearSave(){ try{ localStorage.removeItem(KEY); }catch(e){} }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function stdById(id){ for(var i=0;i<STANDARDS.length;i++) if(STANDARDS[i].id===id) return STANDARDS[i]; return null; }
+function show(v){ ["vStart","vExam","vBreak","vResult","vGate"].forEach(function(x){ $(x).classList.add("hidden"); }); $(v).classList.remove("hidden"); window.scrollTo(0,0); }
+function fmt(sec){ sec=Math.max(0,Math.ceil(sec)); var m=Math.floor(sec/60), s=sec%60; return (m<10?"0":"")+m+":"+(s<10?"0":"")+s; }
+
+/* توزيع الأسئلة على المعايير حسب الوزن (أكبر باقٍ، والتعادل عشوائي) */
+function allocate(){
+  var pool = {}; BANK.forEach(function(q,i){ (pool[q.std]=pool[q.std]||[]).push(i); });
+  var avail = STANDARDS.filter(function(s){ return pool[s.id] && pool[s.id].length; });
+  var wsum = avail.reduce(function(a,s){ return a+s.w; },0);
+  var rows = avail.map(function(s){ var x = CONFIG.total*s.w/wsum; return {s:s, n:Math.floor(x), r:x-Math.floor(x), tie:Math.random()}; });
+  var left = CONFIG.total - rows.reduce(function(a,r){ return a+r.n; },0);
+  rows.slice().sort(function(a,b){ return (b.r-a.r) || (b.tie-a.tie); }).slice(0,left).forEach(function(r){ r.n++; });
+  var picked = [];
+  rows.forEach(function(r){ var ids = shuffle(pool[r.s.id].slice()); picked = picked.concat(ids.slice(0, Math.min(r.n, ids.length))); });
+  return shuffle(picked);
+}
+
+function doneMap(){ try{ return JSON.parse(localStorage.getItem(KEY+"_done")||"{}"); }catch(e){ return {}; } }
+function setDone(f,score){ var m=doneMap(); m[f]=score; try{ localStorage.setItem(KEY+"_done", JSON.stringify(m)); }catch(e){} }
+function renderForms(){
+  var m = doneMap(), lbl;
+  if(S && S.phase!=="done") lbl = "أكمل الاختبار";
+  else if(m[0]!==undefined) lbl = "أعد الاختبار (درجتك السابقة " + m[0] + " من 100)";
+  else lbl = "ابدأ الاختبار";
+  $("formGrid").innerHTML = '<button class="btn btn-primary btn-block" data-act="start" data-f="0">'+lbl+'</button>';
+  $("startTitle").textContent = "النموذج " + FORM_NO + ": قبل ما تبدأ";
+}
+function qcount(n){ return n===1?"سؤال واحد":n===2?"سؤالين":(n<=10?n+" أسئلة":n+" سؤال"); }
+function scoreOf(ok,tot){ var s = 100*ok/tot; return Math.round(s*10)/10; }
+function levelOf(s){ for(var i=0;i<LEVELS.length;i++) if(s>=LEVELS[i].min) return LEVELS[i]; return null; }
+function newExam(form){
+  var qs = FORMS[form].slice();
+  var per = Math.ceil(qs.length / CONFIG.sections), secs = [];
+  for(var i=0;i<CONFIG.sections;i++) secs.push(qs.slice(i*per,(i+1)*per));
+  var code = {};
+  secs.forEach(function(sq,i){ sq.forEach(function(x,j){ code[x] = "ق" + (i+1) + "-س" + (j<9?"0":"") + (j+1); }); });
+  var order = shuffle(secs.map(function(_,i){ return i; }));
+  secs = order.map(function(i){ return secs[i]; });
+  qs = [].concat.apply([], secs);
+  var nm = ($("nameIn").value || "").trim().slice(0,40);
+  S = { form:form, qs:qs, secs:secs, code:code, order:order, name:nm, ans:{}, flags:{}, sec:0, cur:0, deadline:Date.now()+CONFIG.minutes*60000, used:[], phase:"exam", started:Date.now() };
+  save(); renderExam(); startTick(); show("vExam");
+}
+
+function startTick(){ clearInterval(tick); tick = setInterval(onTick, 500); onTick(); }
+function onTick(){
+  if(!S || S.phase!=="exam") return;
+  var end = S.deadline; if(WINDOW && WINDOW.close < end) end = WINDOW.close;
+  var left = (end - Date.now())/1000;
+  $("timer").textContent = fmt(left);
+  $("timer").classList.toggle("warn", left <= 120);
+  $("tprog").style.width = Math.max(0, Math.min(100, 100*left/(CONFIG.minutes*60))) + "%";
+  if(WINDOW && Date.now() >= WINDOW.close){ finishAll(); return; }
+  if(Date.now() >= S.deadline) closeSection(true);
+}
+
+function secQ(){ return S.secs[S.sec]; }
+function renderExam(){
+  var sq = secQ(), qi = sq[S.cur], q = BANK[qi], base = 0;
+  for(var i=0;i<S.sec;i++) base += S.secs[i].length;
+  $("secName").textContent = "الجزء " + (S.sec+1) + " من " + CONFIG.sections;
+  $("secSub").textContent = "السؤال " + (S.cur+1) + " من " + sq.length;
+  $("qNum").textContent = "سؤال " + (base + S.cur + 1);
+  $("qCode").textContent = "رمز السؤال: " + S.code[qi];
+  $("qStem").className = "stem s" + q.std;
+  $("qStem").innerHTML = q.stem;
+  var h = "";
+  q.opts.forEach(function(o,k){
+    h += '<button class="opt s'+q.std+(S.ans[qi]===k?' sel':'')+'" data-act="pick" data-k="'+k+'"><span class="ob">'+LETTERS[k]+'</span><span class="ot">'+o+'</span></button>';
+  });
+  $("qOpts").innerHTML = h;
+  $("flagBtn").classList.toggle("on", !!S.flags[qi]);
+  var g = "", n = 0;
+  sq.forEach(function(x,j){
+    var c = "gq"+(S.ans[x]!==undefined?" ans":"")+(S.flags[x]?" flg":"")+(j===S.cur?" cur":"");
+    if(S.ans[x]!==undefined) n++;
+    g += '<button class="'+c+'" data-act="go" data-j="'+j+'">'+(base+j+1)+'</button>';
+  });
+  $("qGrid").innerHTML = g;
+  $("ansCount").textContent = "أجبت " + n + " من " + sq.length;
+  document.querySelector('[data-act="prev"]').disabled = S.cur===0;
+  document.querySelector('[data-act="next"]').textContent = S.cur===sq.length-1 ? "لوحة الأسئلة ↓" : "التالي ←";
+  $("endBtn").textContent = S.sec===CONFIG.sections-1 ? "إنهاء الاختبار" : "إنهاء الجزء والانتقال";
+  var d = ""; for(var s=0;s<CONFIG.sections;s++) d += '<span class="'+(s<S.sec?"done":s===S.sec?"cur":"")+'"></span>';
+  $("secDots").innerHTML = d;
+}
+
+function closeSection(auto){
+  if(S.phase!=="exam") return;
+  var spent = CONFIG.minutes*60 - Math.max(0,(S.deadline-Date.now())/1000);
+  S.used[S.sec] = Math.round(spent);
+  $("modal").classList.add("hidden");
+  if(S.sec >= CONFIG.sections-1){ S.phase="done"; var cs=computeStats(); setDone(S.form, scoreOf(cs.ok,cs.tot)); save(); clearInterval(tick); renderResult(); show("vResult"); return; }
+  var prev = S.sec + 1;
+  nextSection();
+  toast((auto ? "انتهى وقت الجزء " : "أنهيت الجزء ") + prev + "، وبدأ الجزء " + (prev+1) + " ووقته يمشي الحين.");
+}
+function toast(msg){
+  var el = $("toast"); el.textContent = msg; el.classList.remove("hidden");
+  clearTimeout(toast.t); toast.t = setTimeout(function(){ el.classList.add("hidden"); }, 5000);
+}
+
+function nextSection(){
+  S.sec++; S.cur = 0; S.phase = "exam"; S.deadline = Date.now()+CONFIG.minutes*60000; save();
+  renderExam(); startTick(); show("vExam");
+}
+
+function askEnd(){
+  var sq = secQ(), blank = 0, fl = 0;
+  sq.forEach(function(x){ if(S.ans[x]===undefined) blank++; if(S.flags[x]) fl++; });
+  var last = S.sec===CONFIG.sections-1;
+  $("mTitle").textContent = last ? "إنهاء الاختبار؟" : "إنهاء الجزء " + (S.sec+1) + "؟";
+  var t = "باقي من الوقت " + fmt((S.deadline-Date.now())/1000) + ". ";
+  if(blank) t += "عندك " + blank + " سؤال بدون إجابة. ";
+  if(fl) t += "وعندك أسئلة معلّمة للمراجعة: " + fl + ". ";
+  t += last ? "بعد الإنهاء تطلع النتيجة." : "إذا أنهيته ما تقدر ترجع له أبدًا.";
+  $("mText").textContent = t;
+  $("mYes").textContent = last ? "نعم، أنهِ الاختبار" : "نعم، أنهِ الجزء";
+  $("mNo").textContent = "رجوع للجزء";
+  pendingYes = function(){ closeSection(false); };
+  $("modal").classList.remove("hidden");
+}
+
+/* ============ النتائج ============ */
+function lvl(p){ return p>=80?"hi":p>=60?"mid":"lo"; }
+function meterRow(name, sub, ok, tot){
+  var p = tot? Math.round(100*ok/tot) : 0, l = lvl(p);
+  return '<div class="row-st"><div class="nm">'+name+(sub?'<small>'+sub+'</small>':'')+'</div><div class="meter"><i class="bg-'+l+'" style="width:'+p+'%"></i></div><div class="pct lvl-'+l+'">'+p+'%</div></div>';
+}
+function computeStats(){
+  var by = {}, ok = 0;
+  S.qs.forEach(function(qi){
+    var q = BANK[qi], r = by[q.std] = by[q.std] || {ok:0,tot:0};
+    r.tot++; if(S.ans[qi]===q.correct){ r.ok++; ok++; }
+  });
+  return {by:by, ok:ok, tot:S.qs.length};
+}
+function renderResult(){
+  var st = computeStats(), sc = scoreOf(st.ok, st.tot), p = Math.round(sc), L = levelOf(sc);
+  var col = sc>=80?"var(--green)":sc>=70?"var(--navy)":sc>=50?"var(--gold)":"var(--red)";
+  $("rClosed").classList.toggle("hidden", !S.closedByWindow);
+  $("rTitle").textContent = (S.name ? "نتيجة " + S.name : "نتيجتك") + " في النموذج " + FORM_NO;
+  $("ring").style.background = "conic-gradient("+col+" "+(sc*3.6)+"deg, var(--line) 0)";
+  $("rPct").textContent = sc;
+  $("rRaw").textContent = "من 100";
+  var tag = $("rTag");
+  tag.textContent = L ? "المستوى: " + L.name : "دون درجة القطع";
+  tag.style.background = sc>=80?"#e6f5ec":sc>=70?"#e3eefb":sc>=50?"#fff3d6":"#fdecea";
+  tag.style.color = col;
+  $("rMsg").textContent = sc>=80 ? "مستواك يحقق رخصة معلم خبير. حافظ عليه، وركّز على المعايير اللي تحت 80%."
+    : sc>=70 ? "تحقق مستوى متقدم، وتبعد عن الخبير خطوة. المعايير في قائمة الأولوية هي اللي تفرق."
+    : sc>=50 ? "تحقق مستوى ممارس. أساسك موجود، لكن فيه معايير تسحب درجتك. ابدأ بقائمة الأولوية."
+    : "النتيجة هذي تشخيص مو حكم. ابدأ بالمعايير الثقيلة (5 و9 و4 و6 و8) لأنها لحالها أكثر من نص الاختبار.";
+  var lad = '<div class="mk" style="right:50%"><span>ممارس</span></div><div class="mk" style="right:70%"><span>متقدم</span></div><div class="mk" style="right:80%"><span>خبير</span></div>';
+  lad += '<div class="me" style="right:'+Math.max(4,Math.min(96,sc))+'%">'+sc+'</div>';
+  $("ladder").innerHTML = lad;
+  var nxt = null; for(var i=LEVELS.length-1;i>=0;i--) if(sc < LEVELS[i].min){ nxt = LEVELS[i]; break; }
+  var need = nxt ? Math.ceil(nxt.min*st.tot/100 - st.ok - 1e-9) : 0;
+  $("rNext").textContent = "أجبت صح على " + st.ok + " من " + st.tot + ". " + (nxt ? "تحتاج " + qcount(need) + " صح زيادة عشان توصل لمستوى " + nxt.name + "." : "ووصلت لأعلى مستوى 👏");
+  // الأولوية: المعايير تحت 80% مرتبة حسب (الوزن × نسبة الخطأ)
+  var pr = STANDARDS.filter(function(s){ var r=st.by[s.id]; return r && r.ok/r.tot < 0.8; })
+    .sort(function(a,b){ var ra=st.by[a.id], rb=st.by[b.id]; return b.w*(1-rb.ok/rb.tot) - a.w*(1-ra.ok/ra.tot); });
+  $("rPrio").innerHTML = pr.length ? pr.map(function(s){ var r=st.by[s.id]; return '<span class="chip">المعيار '+s.id+': '+s.short+' ('+r.ok+'/'+r.tot+')</span>'; }).join("")
+    : '<span class="chip ok">كل المعايير فوق 80% 👏</span>';
+  // المجالات
+  $("rDomains").innerHTML = DOMAINS.map(function(d){
+    var ok=0, tot=0; d.stds.forEach(function(id){ var r=st.by[id]; if(r){ ok+=r.ok; tot+=r.tot; } });
+    return tot ? meterRow(d.name, "وزنه "+d.w+"% • "+ok+" من "+tot, ok, tot) : "";
+  }).join("");
+  // المعايير
+  $("rStds").innerHTML = STANDARDS.map(function(s){
+    var r = st.by[s.id]; if(!r) return "";
+    return meterRow("المعيار "+s.id+": "+s.short, "وزنه "+s.w+"% • "+r.ok+" من "+r.tot, r.ok, r.tot);
+  }).join("");
+  // الأجزاء
+  $("rSecs").innerHTML = S.secs.map(function(sq,i){
+    var ok=0; sq.forEach(function(x){ if(S.ans[x]===BANK[x].correct) ok++; });
+    var u = S.used[i]||0;
+    return meterRow("الجزء "+(i+1)+(S.order?" (القسم "+(S.order[i]+1)+")":""), "الوقت المستخدم "+fmt(u)+" من "+CONFIG.minutes+":00", ok, sq.length);
+  }).join("");
+  renderReview();
+}
+function renderReview(){
+  var h = "", num = 0;
+  S.qs.forEach(function(qi){
+    num++;
+    var q = BANK[qi], a = S.ans[qi], right = a===q.correct, blank = a===undefined;
+    if(revFilter==="wrong" && (right||blank)) return;
+    if(revFilter==="blank" && !blank) return;
+    var s = stdById(q.std);
+    h += '<div class="rev s'+q.std+'"><div class="h"><span class="qnum" style="font-size:12px">'+num+'</span><span>'+S.code[qi]+'</span><span>المعيار '+q.std+': '+(s?s.short:"")+'</span><span class="'+(right?"lvl-hi":"lvl-lo")+'">'+(right?"✔ صحيحة":blank?"— متروكة":"✘ خاطئة")+'</span></div>';
+    h += '<div class="stem">'+q.stem+'</div>';
+    q.opts.forEach(function(o,k){
+      var c = k===q.correct ? " c" : (k===a ? " w" : "");
+      h += '<div class="o'+c+'"><b>'+LETTERS[k]+')</b> '+o+(k===a?' <small>(إجابتك)</small>':'')+'</div>';
+    });
+    if(q.exp) h += '<div class="ex">'+q.exp+'</div>';
+    h += '</div>';
+  });
+  $("rReview").innerHTML = h || '<p style="color:var(--text2);margin:0">ما فيه أسئلة هنا.</p>';
+}
+function summaryText(){
+  var st = computeStats();
+  var sc = scoreOf(st.ok, st.tot), L = levelOf(sc);
+  var t = (S.name ? "الاسم: " + S.name + "\n" : "") + "نتيجتي في الاختبار التشخيصي المحاكي، النموذج " + FORM_NO + " (الرخصة المهنية حاسب): " + sc + " من 100" + (L ? " — مستوى " + L.name : "") + " (" + st.ok + "/" + st.tot + ")\n";
+  STANDARDS.forEach(function(s){ var r = st.by[s.id]; if(r) t += "المعيار " + s.id + " (" + s.short + "): " + r.ok + "/" + r.tot + "\n"; });
+  return t + "#محمد_السواط_رخصة_الحاسب";
+}
+function copySummary(){
+  var t = summaryText(), b = $("copyBtn");
+  function done(){ b.textContent = "تم النسخ ✔"; setTimeout(function(){ b.textContent = "نسخ ملخص النتيجة"; }, 2000); }
+  try{ navigator.clipboard.writeText(t).then(done, fallback); }catch(e){ fallback(); }
+  function fallback(){ var ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); done(); }catch(e){} document.body.removeChild(ta); }
+}
+
+/* ============ الأحداث ============ */
+document.addEventListener("click", function(e){
+  var el = e.target.closest ? e.target.closest("[data-act]") : null;
+  if(!el) return;
+  var act = el.getAttribute("data-act");
+  if(act==="start"){
+    var f = +el.getAttribute("data-f");
+    if(S && S.phase!=="done" && S.form===f){ resume(); return; }
+    if(doneMap()[f]!==undefined){ ask("تعيد النموذج "+FORM_NO+"؟", "سبق واختبرته وجبت "+doneMap()[f]+" من 100. إذا أعدته بتنستبدل درجتك السابقة. وانتبه: الإعادة تقيس حفظك للأسئلة أكثر من مستواك.", "أعد النموذج", function(){ newExam(f); }); return; }
+    newExam(f);
+  }
+  else if(act==="pick"){ var qi = secQ()[S.cur], k = +el.getAttribute("data-k"); if(S.ans[qi]===k) delete S.ans[qi]; else S.ans[qi]=k; save(); renderExam(); }
+  else if(act==="flag"){ var q2 = secQ()[S.cur]; if(S.flags[q2]) delete S.flags[q2]; else S.flags[q2]=1; save(); renderExam(); }
+  else if(act==="prev"){ if(S.cur>0){ S.cur--; save(); renderExam(); window.scrollTo(0,0); } }
+  else if(act==="next"){ if(S.cur<secQ().length-1){ S.cur++; save(); renderExam(); window.scrollTo(0,0); } else { $("qGrid").scrollIntoView({behavior:"smooth"}); } }
+  else if(act==="go"){ S.cur = +el.getAttribute("data-j"); save(); renderExam(); window.scrollTo(0,0); }
+  else if(act==="endSec"){ askEnd(); }
+  else if(act==="mNo"){ $("modal").classList.add("hidden"); }
+  else if(act==="mYes"){ $("modal").classList.add("hidden"); var cb=pendingYes; pendingYes=null; if(cb) cb(); }
+  else if(act==="nextSec"){ nextSection(); }
+  else if(act==="rev"){ revFilter = el.getAttribute("data-f"); Array.prototype.forEach.call(document.querySelectorAll("#revTabs button"), function(b){ b.classList.toggle("on", b===el); }); renderReview(); }
+  else if(act==="copy"){ copySummary(); }
+  else if(act==="home"){ renderForms(); show("vStart"); }
+});
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) onTick(); });
+
+function resume(){
+  if(S.phase==="break"){ S.phase="exam"; S.deadline=Date.now()-1; }
+  if(S.deadline <= Date.now()){
+    // تعويض الوقت اللي مضى والصفحة مقفلة: الأجزاء تمشي ورا بعض
+    while(S.phase==="exam" && S.deadline <= Date.now()){
+      S.used[S.sec] = CONFIG.minutes*60;
+      if(S.sec >= CONFIG.sections-1){ S.phase="done"; var cs=computeStats(); setDone(S.form, scoreOf(cs.ok,cs.tot)); save(); renderResult(); show("vResult"); return; }
+      var d0 = S.deadline; S.sec++; S.cur=0; S.deadline = d0 + CONFIG.minutes*60000;
+    }
+    save();
+  }
+  if(S.deadline <= Date.now()){ closeSection(true); } else { renderExam(); startTick(); show("vExam"); }
+}
+function finishAll(){
+  if(!S || S.phase==="done") return;
+  if(S.phase==="exam") S.used[S.sec] = Math.round(CONFIG.minutes*60 - Math.max(0,(S.deadline-Date.now())/1000));
+  S.phase="done"; S.closedByWindow=1; var cs=computeStats(); setDone(S.form, scoreOf(cs.ok,cs.tot)); save();
+  clearInterval(tick); $("modal").classList.add("hidden"); renderResult(); show("vResult");
+}
+function gate(){
+  var now = Date.now();
+  if(now < WINDOW.open){
+    $("gTitle").textContent = "الاختبار يبدأ الساعة 8:00 مساءً";
+    $("gText").textContent = "بتوقيت السعودية. الصفحة تفتح لحالها أول ما يجي الوقت، خلها مفتوحة.";
+    var l = (WINDOW.open-now)/1000, h = Math.floor(l/3600);
+    $("gTimer").textContent = (h? h+":" : "") + fmt(l - h*3600);
+    $("gTimer").style.display = "inline-block";
+    show("vGate"); setTimeout(function(){ if(Date.now()>=WINDOW.open) location.reload(); else gate(); }, 1000);
+    return true;
+  }
+  if(now >= WINDOW.close){
+    $("gTitle").textContent = "الاختبار غير متاح";
+    $("gText").textContent = "انتهى وقت الاختبار الساعة 12:00 بالليل. تابع القناة لمواعيد الاختبارات الجاية.";
+    $("gTimer").style.display = "none"; $("gPrep").style.display = "none";
+    show("vGate"); return true;
+  }
+  return false;
+}
+/* ============ التشغيل ============ */
+(function init(){
+  $("fTotal").textContent = CONFIG.total; $("fSec").textContent = CONFIG.sections; $("fMin").textContent = CONFIG.minutes;
+  S = load();
+  $("hTitle").textContent = "الاختبار التشخيصي المحاكي — النموذج " + FORM_NO;
+  renderForms();
+  if(WINDOW){
+    $("winNote").style.display = "block";
+    $("winNote").innerHTML = "<b>الاختبار متاح من 8:00 مساءً إلى 12:00 بالليل.</b> الساعة 12 يقفل نهائيًا لكل الناس، حتى اللي ما خلص. وإذا بدأت قبل 10:20 تاخذ وقتك كامل (100 دقيقة).";
+    var rem = Math.floor((WINDOW.close - Date.now())/60000);
+    if(rem < 100 && rem > 0) $("winNote").innerHTML += "<br><b style='color:var(--navy)'>للعلم: باقي على قفل الاختبار " + rem + " دقيقة، فاستعجل وابدأ الحين.</b>";
+    if(Date.now() >= WINDOW.close && S && S.phase!=="done"){ finishAll(); return; }
+    if(!(S && S.phase==="done") && gate()) return;
+  }
+  if(S && S.phase==="exam" || S && S.phase==="break"){ resume(); }
+  else if(S && S.phase==="done"){ renderResult(); show("vResult"); }
+  else { S=null; show("vStart"); }
+})();
+</script>
+</body>
+</html>
