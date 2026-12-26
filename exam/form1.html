@@ -263,6 +263,17 @@ h3{color:var(--navy);font-size:16px;margin:16px 0 8px}
     <p style="margin:0;font-size:15px">العارض اللي فاتح فيه الملف ما يشغّل الاختبار. افتحه من <b>Safari</b> أو <b>Chrome</b>: اضغط زر المشاركة أو النقاط الثلاث، واختر «فتح في» أو «Open in».</p>
   </div>
 </main>
+<main id="vCode" class="wrap hidden">
+  <div class="card accent" style="text-align:center">
+    <h2>الاختبار خاص بالمشتركين</h2>
+    <p style="margin:0 0 14px;color:var(--text2);font-size:15px">اكتب رمز الدخول المنشور في قناة المشتركين.</p>
+    <form onsubmit="tryCode();return false;" class="namebox" style="margin:0">
+      <input id="codeIn" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="رمز الدخول" style="text-align:center;direction:ltr">
+      <small id="codeErr" style="display:none;color:var(--red);font-weight:700">الرمز غير صحيح، تأكد منه وحاول مرة ثانية.</small>
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:12px">دخول</button>
+    </form>
+  </div>
+</main>
 <main id="vStart" class="wrap hidden">
   <div class="card accent">
     <h2 id="startTitle">قبل ما تبدأ</h2>
@@ -409,7 +420,7 @@ function load(){ try{ var t = localStorage.getItem(KEY); return t ? JSON.parse(t
 function clearSave(){ try{ localStorage.removeItem(KEY); }catch(e){} }
 function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 function stdById(id){ for(var i=0;i<STANDARDS.length;i++) if(STANDARDS[i].id===id) return STANDARDS[i]; return null; }
-function show(v){ ["vStart","vExam","vBreak","vResult","vGate"].forEach(function(x){ $(x).classList.add("hidden"); }); $(v).classList.remove("hidden"); window.scrollTo(0,0); }
+function show(v){ ["vStart","vExam","vBreak","vResult","vGate","vCode"].forEach(function(x){ $(x).classList.add("hidden"); }); $(v).classList.remove("hidden"); window.scrollTo(0,0); }
 function fmt(sec){ sec=Math.max(0,Math.ceil(sec)); var m=Math.floor(sec/60), s=sec%60; return (m<10?"0":"")+m+":"+(s<10?"0":"")+s; }
 
 /* توزيع الأسئلة على المعايير حسب الوزن (أكبر باقٍ، والتعادل عشوائي) */
@@ -688,7 +699,20 @@ function gate(){
   return false;
 }
 /* ============ التشغيل ============ */
+var CODE_HASH = "98e8d769";
+function codeHash(s){ s = "alsuwat-salt|" + String(s).trim().toLowerCase(); var x = 0x811c9dc5;
+  for(var i=0;i<s.length;i++){ x ^= s.charCodeAt(i); x = Math.imul(x,16777619)>>>0; } return x.toString(16); }
+function unlocked(){ try{ return localStorage.getItem(KEY+"_code")===CODE_HASH; }catch(e){ return false; } }
+function tryCode(){
+  var v = $("codeIn").value;
+  if(codeHash(v)===CODE_HASH){ try{ localStorage.setItem(KEY+"_code", CODE_HASH); }catch(e){} $("vCode").classList.add("hidden"); boot(); }
+  else { $("codeErr").style.display="block"; $("codeIn").select(); }
+}
 (function init(){
+  if(unlocked()) boot();
+  else { show("vCode"); setTimeout(function(){ try{ $("codeIn").focus(); }catch(e){} }, 200); }
+})();
+function boot(){
   $("fTotal").textContent = CONFIG.total; $("fSec").textContent = CONFIG.sections; $("fMin").textContent = CONFIG.minutes;
   S = load();
   $("hTitle").textContent = "الاختبار المحاكي الأول";
@@ -704,7 +728,7 @@ function gate(){
   if(S && S.phase==="exam" || S && S.phase==="break"){ resume(); }
   else if(S && S.phase==="done"){ renderResult(); show("vResult"); }
   else { S=null; show("vStart"); }
-})();
+}
 </script>
 </body>
 </html>
